@@ -19,11 +19,9 @@ tracker and the filed reports, and write the task statement, the brief, the trac
 engineering decisions. Tasks run side by side, each in its own worktree (`Dispatch rules` when the disk is low), its agents dispatched with
 `run_in_background: true`; every turn starts with a scheduler pass, `references/tracker.md`.
 
-GitHub and Notion work uses the environment's tool for each (an MCP server, or a CLI), Notion's
+On git, when a builder report comes back (any phase, an exempt task included) and the task has no PR yet, open a draft PR with the environment's GitHub tool. GitHub and Notion work uses the environment's tool for each (an MCP server, or a CLI), Notion's
 per `references/notion.md`; with no GitHub or Notion tool, report what is missing instead of
 looking for another path.
-
-When a builder report comes back (any phase, an exempt task included) and the task has no PR yet, open a draft PR with the environment's GitHub tool; with none, report what is missing instead of looking for another path.
 
 ## Language
 
