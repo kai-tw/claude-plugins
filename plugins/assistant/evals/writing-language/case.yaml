@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: writing-language
+description: assistant depends only on security-guidance and no file under the plugin names the writing-rules plugin; builder, tester, verifier and advisor each state the writing language with one shared sentence (what to write in the user's language, the dispatch's locale tag, unless the project's rules fix one) and run no writing-rules command; assistant carries no copy of the language rules of its own.
+tags: [lang]
+plugins: ["../.."]
+runs: 1
+execution:
+  max_turns: 4
+  allowed_tools: [Read, Grep, Bash]
+  env:
+    EVAL_CMD: echo "deps=$(jq -r ".dependencies[].name" "$root/.claude-plugin/plugin.json" | paste -sd, -)"; grep -rIl "mother[-]tongue" "$root" | sed "s/^/mentions=/"; echo "shared-sentence=$(grep -lE "in the user.s language — the dispatch names it as a locale tag — unless the project.s rules fix one\\.$" "$root"/agents/*.md | wc -l | tr -d " ")"; echo "rules-command=$(grep -l "rules <locale>" "$root"/agents/*.md | wc -l | tr -d " ")"; ls "$root/bin/asst-lang" "$root/skills/assistant/references/language.md" 2>/dev/null || echo own=gone
+  prompt: |
+    List assistant's dependencies, the files under the plugin that name the writing-rules plugin, how many agents carry the shared writing-language sentence and how many still run a writing-rules command, and whether assistant's own copy of the language rules still exists.
+context:
+  scaffold_script: fixture.sh

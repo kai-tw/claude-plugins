@@ -9,7 +9,8 @@ fm() { awk 'NR==1 && /^---$/ {f=1; next} f && /^---$/ {exit} f' "$a" 2>/dev/null
 n() { tr -s ' \n' ' ' < "$1" 2>/dev/null; }
 test -f "$a" && echo "advisor-file=present" || echo "advisor-file=missing"
 fm | sed -n -e 's/^model: /advisor-model=/p' -e 's/^effort: /advisor-effort=/p'
-echo "advisor-blocked=$(fm | awk '/^disallowedTools:/ {f=1; next} f && /^  - / {sub(/^  - /, ""); printf "%s ", $0; next} f {exit}')"
+tl=$(fm | sed -n 's/^tools: //p')
+if [ -n "$tl" ] && ! grep -qE 'Edit|Write|NotebookEdit' <<< "$tl"; then echo "advisor-read-only-tools=1"; else echo "advisor-read-only-tools=0"; fi
 echo "advisor-spawns=$(fm | grep -cE '^  - Agent$' || true)"
 echo "advisor-form-line=$(grep -c 'asst-report form advise' "$a" 2>/dev/null || true)"
 echo "advisor-read-only=$(n "$a" | grep -ciE 'read-only|never edits the project' || true)"

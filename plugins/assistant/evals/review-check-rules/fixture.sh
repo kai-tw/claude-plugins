@@ -34,7 +34,10 @@ has r2-old-condition "$K" "$BR" "$V" "$FBR" -- 'brief-review' '(class|dependency
 has r2-arch-condition "$K" "$BR" -- 'brief-review' '(when|if|unless|only)[^.]*architecture'
 has r3-small-exempt "$K" "$BR" "$BU" -- 'small' 'exempt' "(brief-review|$CHECK|review check|no brief)"
 has b2-advisor "$BU" -- 'only' 'brief' 'finding' 'advi(c|s)'
-has b4-no-other-path "$BU" -- 'report' 'missing' '(instead of|rather than|never|not)[^.]*(another|other|different|alternative) (path|route|way)'
+# The rule lives in SKILL.md only; builder.md no longer carries it.
+if [ "$(sent "$BU" | grep -ciE 'missing[^.]*(instead of|rather than)[^.]*(another|other) (path|route|way)')" = 0 ]; then
+  has b4-no-other-path "$K" -- 'report' 'missing' '(instead of|rather than|never|not)[^.]*(another|other|different|alternative) (path|route|way)'
+else echo "b4-no-other-path=0"; fi
 # One condition in three files: a design or ruling a builder needs after approval that the
 # newest brief doesn't hold is filed as a new brief version first.
 for f in K:"$K" BR:"$BR" BU:"$BU"; do
