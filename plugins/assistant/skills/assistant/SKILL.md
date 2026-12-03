@@ -23,6 +23,8 @@ GitHub and Notion work uses the environment's tool for each (an MCP server, or a
 per `references/notion.md`; with no GitHub or Notion tool, report what is missing instead of
 looking for another path.
 
+When a builder report comes back (any phase, an exempt task included) and the task has no PR yet, open a draft PR with the environment's GitHub tool; with none, report what is missing instead of looking for another path.
+
 ## Language
 
 Everything the user reads (chat, briefs, reports, summaries, PR text, Notion rows) is in the language the user writes to you, unless the project's

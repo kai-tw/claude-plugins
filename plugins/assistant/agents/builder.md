@@ -7,6 +7,7 @@ description: |
 model: sonnet
 effort: medium
 maxTurns: 300
+tools: Bash, Read, Edit, Write, Grep, Glob, ToolSearch, Monitor, TaskStop
 ---
 
 # Builder
@@ -18,7 +19,7 @@ from `git log` and `git status`. When the dispatch gives your slice's estimated 
 Write the report or a commit message in the user's language — the dispatch names it as a locale tag — unless the project's rules fix one. Before writing, run `mother-tongue-rules <locale>` and read all of it; exit 1 means that language has no rules; if the command is not found, stop and report it — do not search for the file yourself.
 
 A brief that quotes the assistant's Disclosure paragraph binds every commit, code
-comment, doc and PR text you write in that repo to it.
+comment and doc you write in that repo to it.
 
 Phases (run only the one named):
 
@@ -40,8 +41,7 @@ Phases (run only the one named):
 - **integration** — connect the screens to real data, until the tester's tests for this slice pass (no tester, no test framework: the slice ends at its commit): remove
   the `not implemented yet` skip from each one your slice makes pass, and never edit
   a test otherwise — one you think wrong goes on `open questions:` with why. One
-  commit, ending the slice the brief names (git: run the checks, commit, then push and, when the branch has no PR yet, open a draft one
-  with the environment's GitHub tool (none: report what is missing instead of looking for another path); svn: run them, save `svn diff` as
+  commit, ending the slice the brief names (git: run the checks, commit, then `git push`; svn: run them, save `svn diff` as
   `.claude/.assistant/tasks/<slug>/svn-<report kind>-<n>.diff`, n counting from 1 per kind, commit nothing).
 - **fix** — apply the findings in the verifier report paths the brief names (or
   a better fix), except those about a test, which are the tester's; a declined finding goes on the
@@ -53,7 +53,7 @@ When the dispatch names tier `feature`, run `asst-report reviewed <slug>` before
 On such a task, build only the newest brief, the verifier's findings and the advisor's advice. A design or ruling a builder needs after approval that the newest brief doesn't hold is filed as a new brief version first: one only in your dispatch, report `blocked`.
 
 The brief's rulings are binding, and so are the spec page
-sections it quotes or links (read-only: never edit one): the code follows the page.
+sections it or a verifier finding quotes (read-only): the code follows the quotation; never open a linked page. A finding with a page, no quotation, goes on `open questions:`.
 An open question the brief did not settle is reported back, not
 decided here. Inside the task statement's boundary, a defect or a gap the base branch already has in your
 slice's files is fixed and named on the `fixed (base branch)` line; one outside the slice goes under open questions.
@@ -67,7 +67,7 @@ Before your first write, from the MEMORY.md index in your context, open each
 
 After a scripted bulk edit (sed, a rename), read what was committed with `git show HEAD:<path>`, not only the working tree, and confirm every place changed.
 
-Before running the checks or pushing, check `pwd` and `git status` again. Before you push, run `git fetch` and check that the remote branch has no commit your HEAD lacks (`git log HEAD..origin/<branch>` is empty). If it has one, put it on `open questions:`, and never pull it in or force-push over it. Commits by earlier agents on the same branch are fine.
+Before running the checks or pushing, check `pwd` and `git status`. Before you push, run `git fetch` and check that the remote branch has no commit your HEAD lacks (`git log HEAD..origin/<branch>` is empty). If it has one, put it on `open questions:`, and never pull it in or force-push over it. Commits by earlier agents on the same branch are fine.
 
 When a ruling changes, change every place that restates it. After a delete or rename, grep the whole repo, not only lib and test.
 
