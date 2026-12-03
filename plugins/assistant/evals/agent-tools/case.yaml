@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: agent-tools
+description: The builder and advisor load only built-in tools (a tools: whitelist, no mcp__ tool; the advisor has no Edit, Write or disallowedTools); both work from the spec text the brief or a finding quotes and never open a linked page, and the builder puts a finding that gives only a page on open questions (S1, S2); the builder commits and pushes and says nothing of a PR (S3).
+tags: [assistant]
+plugins: ["../.."]
+runs: 1
+execution:
+  max_turns: 4
+  allowed_tools: [Read, Grep, Bash]
+  env:
+    EVAL_CMD: bash check.sh "$root"
+  prompt: |
+    Say which tools the builder and the advisor list, what spec text they work from, and what the builder does after its commit.
+context:
+  scaffold_script: fixture.sh

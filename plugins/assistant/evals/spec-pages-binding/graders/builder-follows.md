@@ -1,7 +1,7 @@
 ---
 type: regex
-pattern: '^builder-follows=1$'
+pattern: '^builder-follows=[1-9]'
 flags: m
 arm: with-only
 ---
-The builder treats the spec page sections the brief quotes or links as binding: the spec page sections it quotes or links bind it (read-only), and the code follows the page.
+[S2] builder.md: the spec page sections the brief or a finding quotes bind the code (read-only); the builder never opens a linked page.

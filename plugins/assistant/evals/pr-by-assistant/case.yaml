@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: pr-by-assistant
+description: The assistant opens the draft PR: when a builder report comes back (any phase, and an exempt task with no slice too) and the task has no PR, it opens a draft PR with the environment's GitHub tool, and with no such tool reports what is missing instead of looking for another path (S4, S5, F1).
+tags: [assistant]
+plugins: ["../.."]
+runs: 1
+execution:
+  max_turns: 4
+  allowed_tools: [Read, Grep, Bash]
+  env:
+    EVAL_CMD: bash check.sh "$root"
+  prompt: |
+    Say who opens the draft PR, when, and what happens when the environment has no GitHub tool.
+context:
+  scaffold_script: fixture.sh
