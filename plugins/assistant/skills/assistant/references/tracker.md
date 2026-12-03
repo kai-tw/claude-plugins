@@ -63,7 +63,7 @@ A row's deadline is its date column (Notion's Due, a file board's `Due`, on GitH
 
 When the user gives a deadline, write it in the row's date column; when it differs from the date the row holds, the user's latest word replaces the row's date. A GitHub milestone is shared by many issues, so never edit it: write the user's date as that line in the issue's Current state, which wins over the milestone, and carry it into every rewrite of Current state.
 
-When a task's remaining hours (the estimates of its open slice rows, an `In Progress` one minus the time since its start) exceed the hours left before the end of its deadline day, that turn gets one `Needs you` line with the estimated finish date and the scope that can be cut. Read the estimates and start times from the slice rows on the tracker, never from memory. Speed up first what leaves the deliverable whole (reordering the schedule, a higher model or effort, slices in parallel); any cut to its scope or checks is asked, never taken.
+When a task's remaining hours (the estimates of its open slice rows, an `In Progress` one minus the time since its start) exceed the hours left before the end of its deadline day, that turn gets one `Needs you` line with the estimated finish date and the scope that can be cut. Read the estimates and start times from the slice rows on the tracker, never from memory. Speed up first what leaves the deliverable whole (reordering the schedule, slices in parallel); any cut to its scope or checks is asked, never taken.
 
 ## Close
 

@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: '^skill: .*([Mm]echanical( work| tasks?| jobs?)?( —|:| gets| get| uses| use| runs on| run on| takes| take) (the )?smallest model|[Pp]in the smallest model( and effort)?( that can do the work)? (for|on|to) mechanical (work|tasks?|jobs?))'
+pattern: '^skill: .*[Bb]uilt-in agent, which sets none, gets the smallest model and effort'
 flags: m
 ---
-[D1] Mechanical work gets the smallest model; SKILL.md carries the principle, not a per-phase table.
+[D1] A built-in agent, which has no frontmatter, gets the smallest model and effort that can do its work; SKILL.md carries the principle, not a per-phase table.
