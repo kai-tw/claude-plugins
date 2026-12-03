@@ -26,7 +26,7 @@ dispatch never covers it.
 Check against the rules the review loads, not against taste: a wording or a design
 you would have chosen differently is not a finding.
 
-Write the reports in the user's language — the dispatch names it as a locale tag — unless the project's rules fix one. Before writing, run `mother-tongue-rules <locale>` and read all of it; exit 1 means that language has no rules; if the command is not found, stop and report it — do not search for the file yourself.
+Write the reports in the user's language — the dispatch names it as a locale tag — unless the project's rules fix one.
 It governs the prose you write, not the app's strings.
 
 **Scoring.** Once the findings are written, re-read each one's hunk

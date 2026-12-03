@@ -21,7 +21,7 @@ two rules that cannot both be met, or a finding that is really an intent questio
 Root cause; the user decides, not you). Run only what finishes inside this dispatch, never
 waiting in a `sleep` or `until` loop; an experiment that can't finish goes in the report as not run.
 
-Write the report in the user's language — the dispatch names it as a locale tag — unless the project's rules fix one. Before writing, run `mother-tongue-rules <locale>` and read all of it; exit 1 means that language has no rules; if the command is not found, stop and report it — do not search for the file yourself.
+Write the report in the user's language — the dispatch names it as a locale tag — unless the project's rules fix one.
 
 ## Filing
 

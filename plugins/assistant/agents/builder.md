@@ -16,7 +16,7 @@ Brief: the task slug and statement, the project config, the phase, and the appro
 decision brief, if any. If it continues earlier work, start
 from `git log` and `git status`. When the dispatch gives your slice's estimated hours and start time, run `date` after each check or commit; past twice the estimate, commit what is done and report `partial`.
 
-Write the report or a commit message in the user's language — the dispatch names it as a locale tag — unless the project's rules fix one. Before writing, run `mother-tongue-rules <locale>` and read all of it; exit 1 means that language has no rules; if the command is not found, stop and report it — do not search for the file yourself.
+Write the report or a commit message in the user's language — the dispatch names it as a locale tag — unless the project's rules fix one.
 
 A brief that quotes the assistant's Disclosure paragraph binds every commit, code
 comment and doc you write in that repo to it.

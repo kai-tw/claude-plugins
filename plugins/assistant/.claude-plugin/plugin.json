@@ -25,10 +25,6 @@
     {
       "name": "security-guidance",
       "marketplace": "claude-plugins-official"
-    },
-    {
-      "name": "mother-tongue",
-      "marketplace": "kai-tw"
     }
   ]
 }
