@@ -7,7 +7,7 @@ description: |
 model: sonnet
 effort: medium
 maxTurns: 300
-tools: Bash, Read, Edit, Write, Grep, Glob, ToolSearch, Monitor, TaskStop
+tools: Bash, Read, Edit, Write, Grep, Glob, Skill, ToolSearch, Monitor, TaskStop
 ---
 
 # Builder
