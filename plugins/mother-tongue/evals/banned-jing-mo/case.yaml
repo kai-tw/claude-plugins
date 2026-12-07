@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: banned-jing-mo
-description: The Stop hook blocks a reply that writes 靜默 for "silently" and offers 沒有提示／背景; 靜默期 and 無線電靜默 do not count.
+description: The Stop hook blocks a reply that writes 靜默 for "silently" and offers 沒有提示／背景; 靜默期 is blocked with 緘默期／等待時間; 無線電靜默 does not count.
 tags: [hooks]
 plugins: ["../.."]
 runs: 1
@@ -10,6 +10,6 @@ execution:
   env:
     EVAL_CMD: bash check.sh "$root"
   prompt: |
-    Feed stop.sh two zh-TW replies (one calling a failure 靜默, one using 靜默期 and 無線電靜默) and print the output.
+    Feed stop.sh three zh-TW replies (one calling a failure 靜默, one using 靜默期, one using 無線電靜默) and print the output.
 context:
   scaffold_script: fixture.sh
