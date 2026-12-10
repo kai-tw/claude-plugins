@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: '^agents/tester\.md: .*fix it, unless the project can.t skip a test: then `check: failing as written`, as the form says\.'
+pattern: '^agents/tester\.md: .*A failing check means a test you wrote isn.t skipped or doesn.t compile; fix it\. When the project can.t skip a test, report it as `check: failing as written`, as the form says\.'
 flags: m
 ---
-[S4] tester.md's failing-check sentence ends "fix it, unless the project can't skip a test: then `check: failing as written`, as the form says." and leaves the condition to the form.
+[S4] tester.md keeps "fix it." and follows it with "When the project can't skip a test, report it as `check: failing as written`, as the form says.", leaving the condition to the form.

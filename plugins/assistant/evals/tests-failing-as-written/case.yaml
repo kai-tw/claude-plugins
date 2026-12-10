@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: tests-failing-as-written
-description: "The tests report form's `check:` line has a state between `passed` and `not run` — `failing as written — the project can't skip a test: each failing test, all added in this dispatch and waiting for the integration` — and tester.md's failing-check sentence points a tester in such a project at that state, leaving the condition to the form."
+description: "The tests report form's `check:` line has a state between `passed` and `not run` — `failing as written — the project can't skip a test: each failing test, all written for this task and waiting for the integration` — and tester.md's failing-check sentence points a tester in such a project at that state, leaving the condition to the form."
 tags: [assistant, reports]
 plugins: ["../.."]
 runs: 1

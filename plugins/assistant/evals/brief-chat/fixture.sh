@@ -2,8 +2,9 @@
 # Scaffold for the eval workspace. Runs only under --scaffold / evals/run.sh.
 # `proj` has an assistant project config, `other` doesn't. check.sh writes a
 # transcript per case (text of N CJK characters, `R` = a tool result, `U` = a
-# user message, then a tool_use line), feeds hooks/checks/brief-chat.sh the hook
-# input and prints what it says and its exit code.
+# user message, then a tool_use line with id toolu_t), feeds
+# hooks/checks/brief-chat.sh hook input carrying that tool_use_id and prints what
+# it says and its exit code.
 set -euo pipefail
 mkdir -p proj/.claude other
 echo 'rules: none' > proj/.claude/assistant.md
@@ -26,7 +27,7 @@ mk() {
       *) jq -nc --arg t "$(cjk "$p")" '{type:"assistant",message:{content:[{type:"text",text:$t}]}}' >> "$f" ;;
     esac
   done
-  echo '{"type":"assistant","message":{"content":[{"type":"tool_use","id":"t","name":"Bash","input":{"command":"ls"}}]}}' >> "$f"
+  echo '{"type":"assistant","message":{"content":[{"type":"tool_use","id":"toolu_t","name":"Bash","input":{"command":"ls"}}]}}' >> "$f"
 }
 # hook <name> <cwd> <transcript> <extra input object> <count the reminder names>
 hook() {
@@ -36,7 +37,7 @@ hook() {
   if [ -z "$out" ]; then echo "$1=silent rc=$rc"
   else echo "$1=$(printf '%s' "$out" | jq -c --arg n "$5" '[.hookSpecificOutput.hookEventName, (.hookSpecificOutput.additionalContext | (contains($n) and contains("120"))), (.hookSpecificOutput.permissionDecision // "none")]' 2>/dev/null || echo unparsable) rc=$rc"; fi
 }
-p=$PWD/proj; o=$PWD/other; t=$PWD/t.jsonl; e='{}'
+p=$PWD/proj; o=$PWD/other; t=$PWD/t.jsonl; e='{"tool_use_id":"toolu_t"}'
 mk $t 300;        hook s1-long        $p $t "$e" 300
 mk $t 121;        hook b-121          $p $t "$e" 121
 mk $t 120;        hook b-120          $p $t "$e" 120
@@ -53,11 +54,11 @@ mk $t s150;        hook s10-string-text $p $t "$e" 150
 jq -e '[.hooks.PreToolUse[] | select((.matcher // "" | IN("", "*")) and any(.hooks[]; .command | contains("checks/brief-chat.sh")))] | length == 1' "$root/hooks/hooks.json" >/dev/null && echo "s11-registered=yes" || echo "s11-registered=no"
 mk $t 60 60;      hook s5-under       $p $t "$e" 120
 mk $t 300;        hook s6-noconfig    $o $t "$e" 300
-mk $t 300;        hook s7-subagent    $p $t '{"agent_id":"a1"}' 300
+mk $t 300;        hook s7-subagent    $p $t '{"agent_id":"a1","tool_use_id":"toolu_t"}' 300
 hook s8-missing $p $PWD/nope.jsonl "$e" 300
 printf 'not json\n{' > $t; hook s8-garbage $p $t "$e" 300
 mk $t 300; chmod 000 $t; hook s8-unreadable $p $t "$e" 300; chmod 644 $t
 mkdir -p nojq; for b in bash cat node dirname sed grep tr head tail awk; do ln -sf "$(command -v $b)" nojq/$b; done
-out=$(jq -nc --arg c "$p" --arg t "$t" '{cwd:$c,transcript_path:$t,tool_name:"Bash"}' | env PATH="$PWD/nojq" "$(command -v bash)" "$root/hooks/checks/brief-chat.sh" 2>/dev/null); rc=$?
+out=$(jq -nc --arg c "$p" --arg t "$t" '{cwd:$c,transcript_path:$t,tool_name:"Bash",tool_use_id:"toolu_t"}' | env PATH="$PWD/nojq" "$(command -v bash)" "$root/hooks/checks/brief-chat.sh" 2>/dev/null); rc=$?
 echo "s8-nojq=[$out] rc=$rc"
 SH
