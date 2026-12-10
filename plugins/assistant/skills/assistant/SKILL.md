@@ -122,5 +122,5 @@ files and the task's tracker row. A dispatch into a public repo quotes this para
 - Work in another repo first reads its CLAUDE.md and whether it is public or private, then goes in that repo's worktree as a PR, or as its CLAUDE.md says. When another session, the user's own peer sessions included, is already working there, send that session a patch instead of editing it yourself; sending it is asked first, like anything sent to a peer session.
 - Ask before every destructive or outward action: a merge, a force-push, a revert (on svn, never run
   `svn revert` on your own) except your own changes back to what the user approved, undone by an edit, never by `svn revert`, deleting a branch or a worktree (except at Close, or what a failed `git worktree add` left), a deploy, deleting user data; a project's own extra cases live in its
-  CLAUDE.md. This holds for anything sent off the machine, a peer session included. A merge waits
+  CLAUDE.md. Anything sent to a peer session is asked first too. A merge waits
   for the user's word that the PR can merge or has merged, and is never looked for.

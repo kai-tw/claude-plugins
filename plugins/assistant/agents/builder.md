@@ -82,7 +82,7 @@ Run only what finishes inside this dispatch, and never wait on anything with a
 `sleep` or `until` loop; a command that can't finish here is reported as not run.
 The checks are the commands the dispatch names; look up the project's lint, format and test commands in its CLAUDE.md, hooks or CI only when it names none.
 `check: passed` means every one ran to its end and passed; one that couldn't
-run is `check: not run — <why>`, the slice unfinished.
+run is `check: not run — <why>`, and `status: partial — <that check>`.
 Before you commit, run the project's checks yourself; never assume the commit hook runs them, and a commit does not mean the checks passed.
 
 The report's first line is your slice row's Name when the dispatch gives one; below it, the form `asst-report form build-<phase>` prints. File it with
