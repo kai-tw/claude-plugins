@@ -52,4 +52,15 @@ hook b5-short $t '{"tool_use_id":"toolu_b5"}' 40 $late 0.4
 before > $t; text 300 > $late
 hook b6-absent $t '{"tool_use_id":"toolu_b6"}' 300 $late 0.2
 
+# S9b: each later tool_use line comes after the previous call's tool_result line.
+R() { jq -nc --arg i "$1" '{type:"user",message:{content:[{type:"tool_result",tool_use_id:$i,content:"ok"}]}}'; }
+{ before; text 300; use toolu_a; R toolu_a; use toolu_b; R toolu_b; use toolu_c; } > $t
+hook s9b-first $t '{"tool_use_id":"toolu_a"}' 300
+hook s9b-second $t '{"tool_use_id":"toolu_b"}' 300
+hook s9b-third $t '{"tool_use_id":"toolu_c"}' 300
+
+# B6 timeout with the batch's earlier tool_use at the file's end and its tool_result not yet written.
+{ before; text 300; use toolu_a; } > $t
+hook b6-sibling $t '{"tool_use_id":"toolu_b"}' 300
+
 SH
