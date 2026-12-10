@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: '^agents/tester\.md: .*fix it\. [^.]*skip[^.]*`check:`[^.]*integration'
+pattern: '^agents/tester\.md: .*fix it, unless the project can.t skip a test: then `check: failing as written`, as the form says\.'
 flags: m
 ---
-[S4] tester.md: right after "fix it", a project with no way to skip a test lists on `check:` each new test that waits for the integration.
+[S4] tester.md's failing-check sentence ends "fix it, unless the project can't skip a test: then `check: failing as written`, as the form says." and leaves the condition to the form.

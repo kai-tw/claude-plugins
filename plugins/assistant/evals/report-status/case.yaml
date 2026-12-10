@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: report-status
-description: The build report form ends in a `status:` line — `done`, `partial — what is left` or `blocked — the output that stopped it` — so a builder that passes twice its estimate or whose `asst-report reviewed` fails has a place to say so, and the lead turns a `partial` slice row back to `Next`.
+description: The build report form ends in a `status:` line — `done`, `partial — what is left` or `blocked — the output that stopped it` — so a builder that passes twice its estimate or whose `asst-report reviewed` fails has a place to say so, a check that couldn't run makes the slice `partial`, and the lead turns a `partial` slice row back to `Next`.
 tags: [assistant, reports]
 plugins: ["../.."]
 runs: 1
