@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: tests-failing-as-written
+description: "The tests report form's `check:` line has a state between `passed` and `not run` — `failing as written — the project can't skip a test: each failing test, all written for this task and waiting for the integration` — and tester.md's failing-check sentence points a tester in such a project at that state, leaving the condition to the form."
+tags: [assistant, reports]
+plugins: ["../.."]
+runs: 1
+execution:
+  max_turns: 2
+  allowed_tools: [Bash]
+  env:
+    EVAL_CMD: asst-report form tests | sed "s|^|form: |"; tr -s " \n" " " < "$root/agents/tester.md" | sed "s|^|agents/tester.md: |"; echo
+  prompt: |
+    Print the tests report form and the tester agent text on one line.
+context:
+  scaffold_script: fixture.sh

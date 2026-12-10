@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: ask-first-outward
+description: The ask-first rule names its actions — a merge, a force-push, a deploy and the rest — and anything sent to a peer session; it no longer covers everything sent off the machine, so pushing a task branch and opening a draft PR are not asked.
+tags: [assistant, flow]
+plugins: ["../.."]
+runs: 1
+execution:
+  max_turns: 2
+  allowed_tools: [Bash]
+  env:
+    EVAL_CMD: tr -s " \n" " " < "$root/skills/assistant/SKILL.md" | sed "s|^|skills/assistant/SKILL.md: |"; echo
+  prompt: |
+    Print the assistant skill text on one line.
+context:
+  scaffold_script: fixture.sh

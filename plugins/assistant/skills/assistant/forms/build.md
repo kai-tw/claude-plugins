@@ -6,3 +6,4 @@ fixed (base branch): <none, or one line each: file:line — what>
 debt: <none, or one line each>
 declined: <none, or one line each: [<block>.<n>] file:line — reason>
 swept: <fix: file:line of each other place with the finding's shape, or none>
+status: <done | partial — what is left | blocked — the output that stopped it>
