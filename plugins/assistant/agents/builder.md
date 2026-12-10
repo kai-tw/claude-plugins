@@ -76,7 +76,8 @@ unit that already owns it, and use that unit's entry point (style-pack S16.2). A
 second implementation is never yours to write: if reuse looks wrong, report it as an open question.
 
 In every phase, before your first edit run `style-pack --paths <the
-files you'll touch>` and read all of it; rerun it for each file you add.
+files you'll touch>` and read all of it; for each file you add, run
+`style-pack --no-core --paths <that file>`.
 
 Run only what finishes inside this dispatch, and never wait on anything with a
 `sleep` or `until` loop; a command that can't finish here is reported as not run.

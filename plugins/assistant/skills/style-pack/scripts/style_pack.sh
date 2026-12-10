@@ -5,7 +5,7 @@
 #
 # Usage: style-pack [dart|js …]            core rules + the named language files
 #        style-pack --paths <file…>        core rules + the languages those extensions map to
-#        style-pack --help
+#        style-pack --help                 --no-core, first only, drops the core rules from either
 # Extension map (the only copy): .dart → dart · .cs → csharp · .js .mjs .cjs .jsx .ts .tsx → js;
 # any other path gets no language file, noted on stderr.
 # Project rules: `rules:` in .claude/assistant.md — a file, a directory whose every .md is
@@ -17,6 +17,7 @@ here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd); rules="$here/../rules"
 # shellcheck source=../../assistant/scripts/root.sh
 source "$here/../../assistant/scripts/root.sh"
 case "${1:-}" in --help|-h) sed -n '2,14p' "$0"; exit 0 ;; esac
+core=1; [ "${1:-}" = --no-core ] && { core=0; shift; }
 langs=(); paths=()
 if [ "${1:-}" = --paths ]; then
   shift; paths=("$@")
@@ -127,7 +128,7 @@ real_name() {
   printf '%s\n' "$f"
 }
 
-cat "$rules/index.md"
+[ $core = 0 ] || cat "$rules/index.md"
 printf '%s\n' ${langs[@]+"${langs[@]}"} | awk 'NF && !seen[$0]++' | while read -r l; do echo; cat "$rules/$l.md"; done
 [ -n "$project" ] || exit 0
 if [ -d "$project" ]; then
