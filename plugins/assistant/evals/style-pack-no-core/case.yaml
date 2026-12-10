@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: style-pack-no-core
+description: '`style-pack --no-core`, as the first argument only, prints the language files and the project rules as usual but not the core rules — a builder that adds a file reruns `style-pack --no-core --paths <that file>`; without the flag the output is unchanged, `--help` names it in a help block of the same 13 lines, after `--paths` it is just a path with no language file, and `--no-core --paths` with no files behaves like `--paths` with none.'
+tags: [style-pack]
+plugins: ["../.."]
+runs: 1
+execution:
+  max_turns: 4
+  allowed_tools: [Bash]
+  env:
+    EVAL_CMD: bash check.sh "$root"
+  prompt: |
+    In a project with a rule for every file, one for .dart and one for .js, run style-pack with --no-core before --paths b.js, before dart, after --paths, and with no paths; run --paths a.dart and --help; print what each printed.
+context:
+  scaffold_script: fixture.sh

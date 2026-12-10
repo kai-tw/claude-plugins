@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: tests-failing-as-written
+description: The tests report form's `check:` line has a state between `passed` and `not run` — `failing as written — each failing test, all added in this dispatch and waiting for the integration` — and tester.md, after its failing-check sentence, tells a tester in a project with no way to skip a test to list on `check:` each new test that passes only once the integration lands.
+tags: [assistant, reports]
+plugins: ["../.."]
+runs: 1
+execution:
+  max_turns: 2
+  allowed_tools: [Bash]
+  env:
+    EVAL_CMD: asst-report form tests | sed "s|^|form: |"; tr -s " \n" " " < "$root/agents/tester.md" | sed "s|^|agents/tester.md: |"; echo
+  prompt: |
+    Print the tests report form and the tester agent text on one line.
+context:
+  scaffold_script: fixture.sh

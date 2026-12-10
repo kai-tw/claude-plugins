@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: report-status
+description: The build report form ends in a `status:` line — `done`, `partial — what is left` or `blocked — the output that stopped it` — so a builder that passes twice its estimate or whose `asst-report reviewed` fails has a place to say so, and the lead turns a `partial` slice row back to `Next`.
+tags: [assistant, reports]
+plugins: ["../.."]
+runs: 1
+execution:
+  max_turns: 2
+  allowed_tools: [Bash]
+  env:
+    EVAL_CMD: asst-report form build-integration | sed "s|^|form: |"; echo "last=$(asst-report form build-integration | tail -1)"; for f in agents/builder.md skills/assistant/references/tracker.md; do tr -s " \n" " " < "$root/$f" | sed "s|^|$f: |"; echo; done
+  prompt: |
+    Print the build report form, its last line, and the builder and tracker reference text, one file per line.
+context:
+  scaffold_script: fixture.sh
