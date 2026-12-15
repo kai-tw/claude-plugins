@@ -4,4 +4,4 @@ pattern: '^agent-over='
 flags: m
 match: not_contains
 ---
-[S1] The builder and the verifier are under 7 000 bytes each, the tester under 3 900.
+[S1] The verifier is under 10 500 bytes, the tester under 4 500, the advisor under 2 500.

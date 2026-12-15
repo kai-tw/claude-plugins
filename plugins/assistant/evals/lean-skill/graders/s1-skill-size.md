@@ -1,7 +1,7 @@
 ---
 type: regex
-pattern: '^skill-bytes-under-15500=1$'
+pattern: '^skill-bytes-under-9000=1$'
 flags: m
 match: contains
 ---
-[S1] SKILL.md is under 15 500 bytes.
+[S1] SKILL.md is under 9 000 bytes.

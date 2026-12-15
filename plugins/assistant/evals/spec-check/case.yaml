@@ -1,15 +1,15 @@
 schema_version: "1.1"
 name: spec-check
-description: On a project whose config sets `spec:`, asst-report files a brief only with a `Spec pages read` section (one `- <page> · last edited <time>` line per page) and a spec field on every `Needs you` line — a verbatim quote and why it doesn't decide the case, or `spec: none in <sections>`; it files a brief-review only after the brief, with its own `Spec pages read` section and one `verdict:` line per `Needs you` line of the filed brief — `spec decides`, `spec decides the result`, `spec decides (combined)`, `case unshown`, `spec silent` or `spec ambiguous`, each counted once; any other verdict is refused. Each refusal names the offending line. `spec: none` exempts the project; a missing `spec:` line is refused until the user is asked.
-tags: [asst-report]
+description: The spec rules live in the brief and brief-review text, with no script gate — unless the project config sets `spec: none`, the brief opens with `Spec pages read` (one `- <page> · last edited <time>` line per page) and every `Needs you` line carries a spec field; an answered `Needs you` ends with `Picked A`; the verifier's brief-review form has its own `Spec pages read` and one verdict per `Needs you` line — `spec decides`, `spec decides the result`, `spec decides (combined)`, `case unshown`, `spec silent` or `spec ambiguous`. Nothing the plugin ships names asst-report.
+tags: [assistant]
 plugins: ["../.."]
 runs: 1
 execution:
   max_turns: 4
   allowed_tools: [Read, Bash]
   env:
-    EVAL_CMD: bash check.sh
+    EVAL_CMD: bash check.sh "$root"
   prompt: |
-    File the briefs and brief reviews the workspace holds into its three projects and print each exit code, each refusal and the files filed.
+    Quote where the brief and the brief-review state the spec rules, and say whether any script checks them.
 context:
   scaffold_script: fixture.sh

@@ -1,7 +1,6 @@
 ---
 type: regex
-pattern: '^agents=advisor builder tester verifier$'
+pattern: '^agents=advisor tester verifier$'
 flags: m
-arm: with-only
 ---
-The assistant has exactly four agents: advisor, builder, tester and verifier.
+The assistant has exactly three agents: advisor, tester and verifier.

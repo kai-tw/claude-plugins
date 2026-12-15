@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: deliver-after-ready
-description: "The delivery summary header names the PR as ready, and references/pr.md, read at step 7, says that on git the summary is written only once CI has passed on HEAD and every verify report is newer than HEAD."
+description: "The delivery summary goes out only once CI has passed on HEAD and every verifier review is newer than HEAD; the PR being open, or ready, never stands in for those checks."
 tags: [assistant]
 plugins: ["../.."]
 runs: 1
@@ -8,8 +8,8 @@ execution:
   max_turns: 4
   allowed_tools: [Read, Grep, Bash]
   env:
-    EVAL_CMD: grep -o "PR #n ready" "$root/skills/assistant/references/delivery-summary.md" | sed "s/^/header: /"; s=$(tr -s " \n" " " < "$root/skills/assistant/references/pr.md"); echo "step7-git-ci-and-verify-before-summary=$(grep -cE "Read at step 7, before the delivery summary[.] Git only.*CI has passed on HEAD[^.]*newer than HEAD" <<< "$s")"
+    EVAL_CMD: s=$(tr -s " \n" " " < "$root/skills/assistant/references/delivery.md"); echo "gate=$(grep -cE "Its state never stands in for the checks below: the delivery summary goes out only once all of them hold.*CI has passed on HEAD, and every verifier review is newer than HEAD" <<< "$s")"
   prompt: |
-    Check that the delivery summary header names the PR as ready and that references/pr.md, read at step 7, ties the summary, on git, to CI passing on HEAD and fresh verify reports.
+    Check that references/delivery.md sends the delivery summary only once CI has passed on HEAD and every verifier review is newer than HEAD, whatever the PR state.
 context:
   scaffold_script: fixture.sh

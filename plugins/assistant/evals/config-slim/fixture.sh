@@ -4,9 +4,10 @@
 set -euo pipefail
 cat > check.sh <<'SH'
 root=$1
-# S5: a removed field, tool or reference named anywhere the plugin ships, evals/ aside.
+# S5: a removed field, tool, agent, reference or rule named anywhere the plugin ships, evals/ aside.
 pats=(base_branch kb_pages device_test ui_strings strings_glossary strings_canon strings_check cloud_fire
-  '`devices:' '`features:' '`locales:' '`destructive:' '`check:`' '`gate:' 'asst-pr([^a-z-]|$)' asst-device 'release\.md')
+  '`devices:' '`features:' '`locales:' '`destructive:' '`check:`' '`gate:' 'asst-pr([^a-z-]|$)' asst-device 'release\.md'
+  asst-report '\bbuilder\b' 'tracker\.md' cloud-dispatch inbox flow-reminder 'forms/' 'git worktree add|30 GB' '\bsvn\b' 'scheduler pass')
 dirs=("$root/.claude-plugin" "$root/agents" "$root/bin" "$root/hooks" "$root/skills"); clean=0
 for p in "${pats[@]}"; do
   hits=$(grep -rlE -- "$p" "${dirs[@]}" 2>/dev/null)

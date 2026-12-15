@@ -22,6 +22,6 @@ echo "s31-example=$(grep -ciE '(spec|conflict|decide)[^.]{0,250}(concrete|exampl
 echo "s31-product-side=$(grep -cE '\bPM\b' <<<"$sr")"
 echo "s31-never-writes=$(grep -ciE '(never|not|n.t)[^.]{0,40}(write|writes|writing|draft|drafts|invent|invents)[^.]{0,40}(the rule|a rule|product rule|the spec)' <<<"$sr")"
 # S32: the decisions the assistant files are engineering decisions; a product behaviour changes only through the spec page.
-echo "s32-engineering=$(grep -ciE 'engineering decisions?' <<<"$s")"
+echo "s32-engineering=$(grep -ciE 'engineering (decisions?|calls?)' <<<"$sr")"
 echo "s32-spec-only=$(grep -ciE 'product behaviou?r[^.]{0,150}(only|solely)[^.]{0,100}spec|(only|solely)[^.]{0,60}spec[^.]{0,100}product behaviou?r' <<<"$s")"
 SH

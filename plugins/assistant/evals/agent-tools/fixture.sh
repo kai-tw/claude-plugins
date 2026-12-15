@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # Scaffold for the eval workspace. Runs only under --scaffold / evals/run.sh.
-# check.sh prints key=value lines about the builder's and advisor's frontmatter and text.
+# check.sh prints key=value lines about the agents' frontmatter and text.
 set -euo pipefail
 cat > check.sh <<'SH'
 root=$1
 fm() { awk 'NR==1 && /^---$/ {f=1; next} f && /^---$/ {exit} f' "$root/agents/$1.md"; }
+# The tools: field, inline or as a YAML list, as one comma-separated line.
+tools() { fm "$1" | awk '/^tools:/ {f=1; sub(/^tools:[ ]*/, ""); if ($0 != "") {print; exit}; next} f && /^  - / {sub(/^  - /, ""); printf "%s%s", (n++ ? ", " : ""), $0; next} f {exit} END {if (n) print ""}'; }
 # One sentence per line: split at blank lines, list items and `. `.
 sent() {
   perl -0777 -ne 's/\r//g; for (split /\n\s*\n|\n(?=\s*(?:- |\d+\. |#))|(?<=\.)\s+(?=[A-Z`*])/) { s/\s+/ /g; print "$_\n" if /\S/ }' "$@"
@@ -15,14 +17,13 @@ has() {
   for r in "$@"; do s=$(grep -iE -- "$r" <<<"$s"); done
   [ -n "$s" ] && echo "$id=1" || echo "$id=0"
 }
-for a in builder advisor; do
-  echo "$a-tools=$(fm $a | sed -n 's/^tools: //p')"
-  if fm $a | grep -q '^tools: ' && ! fm $a | grep -q 'mcp__'; then echo "$a-tools-no-mcp=1"; else echo "$a-tools-no-mcp=0"; fi
-  echo "$a-disallowed=$(fm $a | grep -c '^disallowedTools:' || true)"
-  has "$a-quoted-only" "$root/agents/$a.md" -- 'quot' 'spec' '(not|never|don.t) (open|read|fetch|follow)' 'link'
+for a in tester advisor; do
+  t=$(tools $a); echo "$a-tools=$t"
+  if [ -n "$t" ] && ! grep -qE 'mcp__|ToolSearch' <<<"$t"; then echo "$a-tools-builtin-only=1"; else echo "$a-tools-builtin-only=0"; fi
 done
-has builder-page-only-finding "$root/agents/builder.md" -- 'finding' 'page' 'quot' 'open questions'
-# The builder commits and pushes; the draft PR is the assistant's.
-b="$root/agents/builder.md"
-if grep -qE 'git push|push' "$b" && [ "$(grep -ciE '\bPR\b|pull request|draft' "$b" || true)" = 0 ]; then echo "builder-pushes-no-pr=1"; else echo "builder-pushes-no-pr=0"; fi
+echo "advisor-disallowed=$(fm advisor | grep -c '^disallowedTools:' || true)"
+has advisor-quoted-only "$root/agents/advisor.md" -- 'quot' 'spec' '(not|never|don.t) (open|read|fetch|follow)' 'link'
+for a in tester advisor verifier; do
+  has "$a-silent" "$root/agents/$a.md" -- 'final message is your only output' 'never (post|send)' 'thread'
+done
 SH

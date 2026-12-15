@@ -7,7 +7,7 @@ set -euo pipefail
 cat > check.sh <<'SH'
 root=$1; a="$root/skills/assistant"
 P="$a/references/project.md"; K="$a/SKILL.md"; BR="$a/references/brief.md"
-V="$root/agents/verifier.md"; BU="$root/agents/builder.md"; FBR="$a/forms/brief-review.md"; FI="$a/forms/investigation.md"
+V="$root/agents/verifier.md"; BU="$a/references/build.md"; FBR="$root/agents/verifier.md"; FI="$a/references/investigation.md"
 # One sentence per line: split at blank lines, list items, config lines and `. `.
 sent() {
   perl -0777 -ne 's/\r//g; for (split /\n\s*\n|\n(?=\s*(?:- |\d+\. |#|[a-z_]+:\s))|(?<=\.)\s+(?=[A-Z`*])/) { s/\s+/ /g; print "$_\n" if /\S/ }' "$@"
@@ -36,7 +36,7 @@ grep -E '^- Ownership:' "$BR" | grep -qiE "$ARCH|heading" && echo s1-ownership-c
 has s1-path-and-heading "$BR" -- 'path' 'heading'
 has s1-no-copy "$BR" -- 'heading' '(never|not|no|without)[^.]*(cop|quot|restat|reproduc|paste)'
 grep -qi "$ARCH" "$BR" && has s2-decided "$BR" -- '(depart|deviat|differ)[^.;]*Decided|Decided[^.;]*(depart|deviat|differ)' || echo s2-decided=0
-grep -qi "$ARCH" "$BR" && has s2-needs-you "$BR" -- '(depart|deviat|violat|contradict|conflict|differ)[^.;]*(is|as|becomes|make it)( a)? .?Needs you' || echo s2-needs-you=0
+grep -qi "$ARCH" "$BR" && has s2-needs-you "$BR" -- "$ARCH" '(depart|deviat|violat|contradict|conflict|differ)[^.;]*(is|as|becomes|make it)( a)? .?Needs you' || echo s2-needs-you=0
 has s3-rewrite-fix "$FBR" -- "$ARCH" '(depart|deviat|differ)' 'Fix: [^.]*rewrite[^.]*same diff'
 has s3-needs-you "$FBR" -- "$ARCH" '(depart|deviat|violat|contradict|conflict|differ)[^.;]*Fix: (make|move) it[^.;]*Needs you'
 grep -qi "$ARCH" <<<"$block5" && echo s4-block5=1 || echo s4-block5=0

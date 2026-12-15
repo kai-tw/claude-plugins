@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: '^skills/assistant/references/pr\.md: .*Rewrite the PR.s title and body from the delivery summary first'
+pattern: '^skills/assistant/references/delivery\.md: .*PR.s title and body are rewritten from the delivery summary'
 flags: m
 ---
 The shipped text carries this rule.

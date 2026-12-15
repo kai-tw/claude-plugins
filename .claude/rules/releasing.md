@@ -49,7 +49,7 @@
   every scope; `after-merge.mjs` and `release.mjs` report it as `FAILS TO LOAD`.
 - **Call your own scripts by bare name.** A plugin's `bin/` is on PATH once it is enabled;
   the install path cannot be derived from the project and changes with every bump. Write
-  `asst-report`, not `bash .claude/hooks/…` — the latter fails with a single
+  `asst-screens`, not `bash .claude/hooks/…` — the latter fails with a single
   `No such file or directory` line that looks just like "nothing to do this time".
   A shell script finds a plugin command with `command -v <name>`, never a path it
   builds, and `${CLAUDE_PLUGIN_ROOT}` expands only in `hooks.json` and an injected
