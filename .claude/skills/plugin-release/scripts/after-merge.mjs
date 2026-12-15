@@ -29,15 +29,17 @@ const here = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const git = (args, cwd = main) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
 // The main checkout, never the worktree this may run from — the worktree is removed below.
 const main = git(['worktree', 'list', '--porcelain'], here).match(/^worktree (.*)$/m)[1];
+// REST only: `gh pr` goes through GraphQL, which cloud sessions refuse with 403.
 const view = () => {
   try {
-    return JSON.parse(execFileSync('gh', ['pr', 'view', pr, '--json', 'state,mergeCommit,headRefName,url'], { cwd: main, encoding: 'utf8' }));
+    const p = JSON.parse(execFileSync('gh', ['api', `repos/{owner}/{repo}/pulls/${pr}`], { cwd: main, encoding: 'utf8' }));
+    return { state: p.merged ? 'MERGED' : p.state === 'open' ? 'OPEN' : 'CLOSED', mergeCommit: p.merge_commit_sha, headRefName: p.head.ref, url: p.html_url };
   } catch (e) {
-    die(`gh pr view ${pr} failed — ${(e.stderr || e.message).trim()}`);
+    die(`gh api pulls/${pr} failed — ${(e.stderr || e.message).trim()}`);
   }
 };
-// Every path the PR touched, old names of renamed files included. `gh pr view --json
-// files` stops at 100 files, so a large PR (#88 touched 350) lost most of its plugins.
+// Every path the PR touched, old names of renamed files included; the files endpoint
+// pages, so a large PR (#88 touched 350) keeps all its plugins.
 const files = () => {
   try {
     return execFileSync('gh', ['api', '--paginate', `repos/{owner}/{repo}/pulls/${pr}/files`, '--jq', '.[] | .filename, (.previous_filename // empty)'], { cwd: main, encoding: 'utf8' })
@@ -73,7 +75,7 @@ for (;;) {
   }
 }
 process.on('exit', () => { try { unlinkSync(lock); } catch {} });
-const ref = pull.mergeCommit.oid;
+const ref = pull.mergeCommit;
 console.log(`✔ ${pull.url} merged as ${ref.slice(0, 7)}`);
 
 // 2. Sync the main checkout, then clear the PR's worktree and branch.
