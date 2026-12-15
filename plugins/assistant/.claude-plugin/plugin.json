@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "assistant",
-  "version": "0.84.0",
+  "version": "0.85.0",
   "description": "Rules for one task in one Claude Code thread: only the steps the task needs, an independent verifier, and the decision brief, screen review and delivery summary when the task has them. Ships the rulebook its reviewers check against: `style-pack` (code style, core rules S1–S16 plus Dart, C# and JS).",
   "author": {
     "name": "Kai",
