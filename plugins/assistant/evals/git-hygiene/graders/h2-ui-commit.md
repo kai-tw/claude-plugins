@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: '^agents/builder\.md: .*\*\*ui\*\*[^*]*(([Tt]hen|[Ee]nds?( the phase)?( with| at| in)?) (one |a |its )?commit|commit (the|every|each|its) (screens?|phase|work))[^*]*\*\*integration\*\*'
+pattern: '^skills/assistant/references/build\.md: .*## Screens[^#]*[Tt]he screens end at (a|one|their) commit'
 flags: mi
 ---
-[H2] builder.md: the ui phase ends at a commit.
+[H2] build.md: the screens end at a commit.

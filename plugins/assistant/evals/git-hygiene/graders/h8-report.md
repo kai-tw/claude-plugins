@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: '^agents/builder\.md: .*If it has one[^.]*put it on .?open questions:.?, and never pull it in or force-?push over it\. Commits by earlier agents on the same branch are fine'
+pattern: '^skills/assistant/references/build\.md: .*if it has one, it is a .?Needs\s?you.?, and never pull it in or force-?push over it'
 flags: mi
 ---
-[H8] builder.md: a commit HEAD lacks goes on open questions:, is never pulled in or forced over; earlier agents' commits are fine.
+[H8] build.md: a commit HEAD lacks is a Needs you, never pulled in or forced over.

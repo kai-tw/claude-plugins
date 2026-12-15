@@ -18,5 +18,5 @@ echo "s36-hits=$hits"
 echo "--- agents/verifier.md"; n "$root/agents/verifier.md"; echo
 echo "--- skills/assistant/SKILL.md"; n "$root/skills/assistant/SKILL.md"; echo
 echo "--- skills/assistant/references/verify.md"; n "$root/skills/assistant/references/verify.md"; echo
-echo "--- skills/assistant/references/delivery-summary.md"; n "$root/skills/assistant/references/delivery-summary.md"; echo
+echo "--- skills/assistant/references/delivery.md"; n "$root/skills/assistant/references/delivery-summary.md"; echo
 SH

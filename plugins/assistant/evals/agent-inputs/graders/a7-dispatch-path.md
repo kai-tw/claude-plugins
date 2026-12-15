@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: '^skills/assistant/SKILL\.md: .*## Dispatch rules .*A verifier dispatch carries the builder and tester report paths, so a deviation on a builder.s `fixed \(base branch\)` line reads as explained\.'
+pattern: '^skills/assistant/references/verify\.md: .*one .verifier., report kind .verify-code., given [^.]*the base-branch fixes inside the boundary'
 flags: m
 ---
-[A7] The verifier dispatch carries the path of the builder report.
+[A7] The verifier dispatch names the base-branch fixes made inside the boundary.

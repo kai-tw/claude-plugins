@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: config-slim
-description: Nothing in the plugin outside evals/ reads or documents a removed config field, asst-pr or asst-device; SKILL.md asks before every destructive or outward action and leaves project-specific ones to the project's CLAUDE.md.
+description: Nothing in the plugin outside evals/ reads or documents a removed config field, asst-pr, asst-device, asst-report, the builder agent, the tracker, cloud-dispatch or inbox references, the flow-reminder hook, the forms/ directory, the worktree rules, svn or the scheduler pass; SKILL.md asks before every destructive or outward action and leaves project-specific ones to the project's CLAUDE.md.
 tags: [config, assistant]
 plugins: ["../.."]
 runs: 1

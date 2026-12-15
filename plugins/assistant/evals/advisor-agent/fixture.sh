@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Scaffold for the eval workspace. Runs only under --scaffold / evals/run.sh.
-# check.sh prints key=value lines about agents/advisor.md, forms/advise.md and references/verify.md.
+# check.sh prints key=value lines about agents/advisor.md and references/verify.md.
 set -euo pipefail
 cat > check.sh <<'SH'
 root=$1
@@ -12,15 +12,11 @@ fm | sed -n -e 's/^model: /advisor-model=/p' -e 's/^effort: /advisor-effort=/p'
 tl=$(fm | sed -n 's/^tools: //p')
 if [ -n "$tl" ] && ! grep -qE 'Edit|Write|NotebookEdit' <<< "$tl"; then echo "advisor-read-only-tools=1"; else echo "advisor-read-only-tools=0"; fi
 echo "advisor-spawns=$(fm | grep -cE '^  - Agent$' || true)"
-echo "advisor-form-line=$(grep -c 'asst-report form advise' "$a" 2>/dev/null || true)"
 echo "advisor-read-only=$(n "$a" | grep -ciE 'read-only|never edits the project' || true)"
-f="$root/skills/assistant/forms/advise.md"
-test -f "$f" && echo "form-file=present" || echo "form-file=missing"
-echo "form-fields=$(n "$f" | grep -oE 'Root cause|Evidence|Suggested fix|Confidence' | paste -sd, -)"
+echo "form-fields=$(sed -n '/^## Report/,$p' "$a" | grep -oE '^(Root cause|Evidence|Suggested fix|Confidence):' | tr -d : | paste -sd, -)"
 v=$(n "$root/skills/assistant/references/verify.md")
 echo "dispatch-before-needs=$(grep -ciE 'dispatch the .advisor. once' <<< "${v%%Needs you*}" || true)"
 echo "same-finding=$(grep -ciE 'same file, same rule' <<< "$v" || true)"
 echo "once-per-finding=$(grep -ciE 'one advisor per finding|never a second' <<< "$v" || true)"
-echo "needs-you-with-path=$(grep -ciE 'one .Needs you. line with the advise report.s path' <<< "$v" || true)"
-echo "advise-not-posted=$(grep -ciE 'Post each filed .verify-\*. report' <<< "$v" || true)"
+echo "needs-you-quotes-advice=$(grep -ciE 'one .Needs you. line quoting its advice' <<< "$v" || true)"
 SH

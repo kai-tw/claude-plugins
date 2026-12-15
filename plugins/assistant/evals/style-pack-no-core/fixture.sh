@@ -22,7 +22,7 @@ has s6 PROJ-JS proj-js
 has s6 PROJ-DART proj-dart
 has s6 PROJ-ALWAYS proj-always
 echo "s6-rc=$(cat s6.rc)"
-echo "s6-builder=$(tr -s ' \n' ' ' < "$root/agents/builder.md" | grep -c 'style-pack --no-core --paths <that file>')"
+echo "s6-build=$(tr -s ' \n' ' ' < "$root/skills/assistant/references/build.md" | grep -c 'style-pack --no-core --paths <that file>')"
 on b1 --no-core dart
 has b1 '^## S1 — ' core
 has b1 'S[0-9]+\.[0-9]+-dart' dart

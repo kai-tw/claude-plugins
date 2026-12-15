@@ -29,5 +29,5 @@ for i in S1.3 S5.1 S6.7 S7.4 S8.4 S9.5 S10.6 S11.3 S12.1 S12.2 S12.3 S12.5 S16.5
   grep -rnE "(^|[^A-Za-z0-9.])${re}([^-0-9A-Za-z]|\$)" skills agents \
     | sed "s/^/deleted-named=$i /"
 done
-grep -niE 'named option' agents/builder.md agents/verifier.md | sed 's/^/named-option=/'
+grep -niE 'named option' skills/assistant/references/build.md agents/verifier.md | sed 's/^/named-option=/'
 SH

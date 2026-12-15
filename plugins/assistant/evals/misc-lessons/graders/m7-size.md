@@ -1,6 +1,7 @@
 ---
 type: regex
-pattern: '^skills/assistant/SKILL\.md: .*task statement.*(estimated|estimate).*(size|scale).*(slice|slicing).*order'
-flags: mi
+pattern: '^skills/assistant/SKILL\.md: .*task statement[^.]*(estimated|estimate)[^.]*(size|scale)'
+flags: m
+arm: with-only
 ---
-[M7] SKILL.md Task statement: carries an estimated size and the slice order.
+M7: the task statement carries an estimated size.

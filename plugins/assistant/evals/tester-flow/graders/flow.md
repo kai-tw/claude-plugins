@@ -1,7 +1,6 @@
 ---
 type: regex
-pattern: '^flow=1$'
+pattern: '^flow=\| Tests first \|,\| Build \|$'
 flags: m
-arm: with-only
 ---
-Tests come after the screen review and before the integration.
+SKILL.md's step table puts tests first, before the build.

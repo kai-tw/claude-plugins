@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: tester-flow
-description: The brief numbers its scenarios, the tester writes a test per scenario skipped as not implemented yet before the builder integrates, the builder only removes that skip, and the verifier and mutation text match how CI works.
+description: The brief numbers its scenarios, the tester writes a test per scenario skipped as not implemented yet before the build, the build only removes that skip, and the mutation text matches how CI works.
 tags: [tester, flow]
 plugins: ["../.."]
 runs: 1
@@ -8,8 +8,8 @@ execution:
   max_turns: 2
   allowed_tools: [Bash]
   env:
-    EVAL_CMD: s="$root/skills/assistant/SKILL.md"; echo "brief=$(grep -cE "^- (S|F|B)<n> " "$root/skills/assistant/references/brief.md")"; echo "flow=$(grep -c "screen review ─▶ Tests ─▶ Integration" "$s")"; echo "tester=$(grep -cE "skip: .not implemented yet." "$root/agents/tester.md")"; echo "builder=$(tr -s " \n" " " < "$root/agents/builder.md" | grep -c "remove the \`not implemented yet\` skip from each one your slice makes pass, and never edit a test otherwise")"; echo "mutation=$(tr -s " \n" " " < "$s" | grep -c "never blocks")"; echo "follows-tests=$(tr -s " \n" " " < "$root/agents/tester.md" | grep -c "read the project.s existing tests of the same kind")"
+    EVAL_CMD: s="$root/skills/assistant/SKILL.md"; echo "brief=$(grep -cE "^- (S|F|B)<n> " "$root/skills/assistant/references/brief.md")"; echo "flow=$(grep -oE "^\| (Tests first|Build) \|" "$s" | paste -sd, -)"; echo "tester=$(grep -cE "skip: .not implemented yet." "$root/agents/tester.md")"; echo "build=$(tr -s " \n" " " < "$root/skills/assistant/references/build.md" | grep -c "Remove the \`not implemented yet\` skip from each test your change makes pass, and never edit a test otherwise")"; echo "mutation=$(tr -s " \n" " " < "$s" | grep -c "never blocks")"; echo "follows-tests=$(tr -s " \n" " " < "$root/agents/tester.md" | grep -c "read the project.s existing tests of the same kind")"
   prompt: |
-    Print whether the brief numbers its scenarios, where tests come in the flow, and what the tester and the builder each do with the until-wired marker.
+    Print whether the brief numbers its scenarios, where tests come in the flow, and what the tester and the build each do with the until-wired marker.
 context:
   scaffold_script: fixture.sh

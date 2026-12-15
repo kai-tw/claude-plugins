@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: ask-first-outward
-description: The ask-first rule names its actions — a merge, a force-push, a deploy and the rest — and anything sent to a peer session; it no longer covers everything sent off the machine, so pushing a task branch and opening a draft PR are not asked.
+description: The ask-first rule names its actions — a merge, a force-push, a deploy and the rest; pushing the task branch, opening the PR and messaging the coordinator are not asked.
 tags: [assistant, flow]
 plugins: ["../.."]
 runs: 1

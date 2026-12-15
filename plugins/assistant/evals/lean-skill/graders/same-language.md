@@ -1,7 +1,7 @@
 ---
 type: regex
-pattern: '^same-language-line=4$'
+pattern: '^same-language-line=3$'
 flags: m
 match: contains
 ---
-Advisor, builder, tester and verifier state the writing language with the same sentence, ending the paragraph.
+Advisor, tester and verifier state the writing language with the same sentence, ending the paragraph.
