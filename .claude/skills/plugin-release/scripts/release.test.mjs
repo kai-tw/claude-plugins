@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -114,4 +114,40 @@ test('[S3] the dry run still lists what changed since the tag', () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+// after-merge.mjs against a fake `gh` that, like a cloud session, refuses GraphQL (`gh pr`)
+// and answers only the REST pull endpoint with `pull`.
+const afterMerge = (pull) => {
+  const { dir, repo } = fixture();
+  const scripts = join(repo, '.claude/skills/plugin-release/scripts');
+  cpSync(join(here, 'after-merge.mjs'), join(scripts, 'after-merge.mjs'));
+  const bin = join(dir, 'bin');
+  mkdirSync(bin);
+  writeFileSync(join(bin, 'gh'), `#!/usr/bin/env node
+const a = process.argv.slice(2);
+if (a[0] === 'api' && a[1] === 'repos/{owner}/{repo}/pulls/7') { console.log(${JSON.stringify(JSON.stringify(pull))}); process.exit(0); }
+console.error('HTTP 403: GraphQL refused'); process.exit(1);
+`);
+  chmodSync(join(bin, 'gh'), 0o755);
+  const r = spawnSync('node', [join(scripts, 'after-merge.mjs'), '7'], {
+    cwd: repo,
+    encoding: 'utf8',
+    env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+  });
+  rmSync(dir, { recursive: true, force: true });
+  return r;
+};
+const pull = (state, merged) => ({ state, merged, merge_commit_sha: merged ? 'a'.repeat(40) : null, head: { ref: 'feature' }, html_url: 'https://github.com/o/r/pull/7' });
+
+test('[A1] after-merge reads the PR over REST: still open exits 3', () => {
+  const r = afterMerge(pull('open', false));
+  assert.equal(r.status, 3, r.stderr);
+  assert.match(r.stdout, /#7 is still open — https:\/\/github.com\/o\/r\/pull\/7/);
+});
+
+test('[A2] after-merge reads the PR over REST: closed unmerged exits 1', () => {
+  const r = afterMerge(pull('closed', false));
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /was closed without merging/);
 });
