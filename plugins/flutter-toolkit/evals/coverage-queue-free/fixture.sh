@@ -3,9 +3,9 @@
 # Two test slots: slot-1 is locked by another repo's live process, slot-2 is unlocked
 # and still holds a finished run's content. fake_test.sh stands in for `flutter test`:
 # it records slot-2's fields, marks that it started, waits for check.sh to say go,
-# then writes a fully executed lcov. check.sh runs diff-coverage on lib/a.dart, and
+# then writes a fully executed lcov. check.sh runs flutter-coverage on lib/a.dart, and
 # while the test command runs, probes both slots' locks and starts a second
-# diff-coverage that finds no free slot; it prints what the case grades.
+# flutter-coverage that finds no free slot; it prints what the case grades.
 # A slot is held while its file is locked: slot() reports whether an exclusive flock
 # could be taken on it right now.
 set -euo pipefail
@@ -42,11 +42,11 @@ perl -MFcntl=:flock -e 'open(my $f, ">>", $ARGV[0]) or die; flock($f, LOCK_EX) o
   syswrite($f, "name=other-repo\npid=$$\nstarted=" . time . "\ncmd=flutter test test/\n"); sleep 30' "$w/s/slot-1" >/dev/null 2>&1 &
 holder=$!
 for _ in $(seq 1 25); do [ "$(slot s/slot-1)" = held ] && break; sleep 0.2; done
-diff-coverage --files lib/a.dart -- bash "$w/fake_test.sh" > out.txt 2>&1 &
+flutter-coverage --files lib/a.dart -- bash "$w/fake_test.sh" > out.txt 2>&1 &
 pc=$!
 for _ in $(seq 1 50); do [ -s during.txt ] && break; sleep 0.2; done
 echo "slots-during=$(slot s/slot-1),$(slot s/slot-2)"
-TEST_QUEUE_NAME=second-run diff-coverage --files lib/a.dart -- bash "$w/second_test.sh" > second.txt 2>&1
+TEST_QUEUE_NAME=second-run flutter-coverage --files lib/a.dart -- bash "$w/second_test.sh" > second.txt 2>&1
 echo "second-rc=$?"
 if [ -e second-ran ]; then echo "second-ran=yes"; else echo "second-ran=no"; fi
 echo "refusal-names=$(grep -oE 'other-repo|queue-eval' second.txt | sort -u | paste -sd, -)"

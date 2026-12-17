@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: '^dev-null: diff-coverage: WARNING .*cannot use /dev/null/slots.*WITHOUT a test slot'
+pattern: '^dev-null: flutter-coverage: WARNING .*cannot use /dev/null/slots.*WITHOUT a test slot'
 flags: m
 arm: with-only
 ---

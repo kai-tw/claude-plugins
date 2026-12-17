@@ -4,7 +4,7 @@
 # and on TERM takes 1 s to shut down, records whether its slot is still locked at
 # that point and exits 143; left alone it leaves a marker file and writes a fully
 # executed lcov.
-# check.sh runs diff-coverage on lib/a.dart with one free slot in the background,
+# check.sh runs flutter-coverage on lib/a.dart with one free slot in the background,
 # sends it TERM once the test command has started, kills it if it is still running
 # 20 s later, prints what the case grades and kills whatever the test command left.
 # A slot is held while its file is locked: slot() reports whether an exclusive flock
@@ -38,7 +38,7 @@ slot() {
   elif perl -MFcntl=:flock -e 'open(my $f, "<", $ARGV[0]) or exit 2; exit(flock($f, LOCK_EX | LOCK_NB) ? 0 : 1)' "$1"; then echo free
   else echo held; fi
 }
-diff-coverage --files lib/a.dart -- bash "$w/fake_test.sh" > out.txt 2>&1 &
+flutter-coverage --files lib/a.dart -- bash "$w/fake_test.sh" > out.txt 2>&1 &
 pc=$!
 for _ in $(seq 1 50); do [ -s test.pid ] && break; sleep 0.2; done
 if [ -s test.pid ]; then echo "test-started=yes"; else echo "test-started=no"; fi

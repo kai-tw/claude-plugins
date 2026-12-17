@@ -1,7 +1,7 @@
 ---
 name: flutter-testing
 description: >-
-  `diff-coverage` for Flutter/Dart projects: runs the given test command and reports
+  `flutter-coverage` for Flutter/Dart projects: runs the given test command and reports
   which changed lines were not executed; the project decides whether that blocks. Mutation testing is
   the engine's own command (`dart run dart_mutants`, `npx stryker run`).
   `<cmd> --help` for flags; `references/pr-checks.md` sets the checks up in CI.
@@ -12,7 +12,7 @@ allowed-tools:
 
 # Flutter testing
 
-- `diff-coverage -- <scoped test command>` — per **line**, not per percent: lists each
+- `flutter-coverage -- <scoped test command>` — per **line**, not per percent: lists each
   changed `lib/**.dart` line no test executed (`flutter test` records nothing outside
   `lib/`). Exit 0 means no findings, 1 means findings, the
   same either way; whether that blocks anything is the project's call. Every `// coverage:ignore-*` pragma (and

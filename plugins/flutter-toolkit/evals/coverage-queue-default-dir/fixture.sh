@@ -5,7 +5,7 @@
 # entry dated 2020 so any write to it changes its mtime. fake_test.sh stands in for
 # `flutter test`: it records whether slot-1 under $HOME/.claude/.flutter-toolkit/queue
 # is held while it runs, then writes a fully executed lcov. check.sh points HOME at
-# home/, unsets TEST_QUEUE_DIR and runs diff-coverage on lib/a.dart in the
+# home/, unsets TEST_QUEUE_DIR and runs flutter-coverage on lib/a.dart in the
 # background, killed if it is still running after 20 s; it prints what the case
 # grades, among it whether the slots directory's entries, modes, sizes, mtimes and
 # meta content are the same afterwards.
@@ -37,7 +37,7 @@ snap() {
   cat "$old/slot-9/meta"
 }
 before=$(snap)
-diff-coverage --files lib/a.dart -- bash "$w/fake_test.sh" > out.txt 2>&1 &
+flutter-coverage --files lib/a.dart -- bash "$w/fake_test.sh" > out.txt 2>&1 &
 pc=$!
 for _ in $(seq 1 100); do kill -0 "$pc" 2>/dev/null || break; sleep 0.2; done
 if kill -0 "$pc" 2>/dev/null; then

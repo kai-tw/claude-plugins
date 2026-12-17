@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: launchers-resolve
-description: The diff-coverage launcher resolves to the implementation under skills/flutter-testing/scripts.
+description: The flutter-coverage launcher resolves to the implementation under skills/flutter-testing/scripts.
 tags: [launchers]
 plugins: ["../.."]
 runs: 1
@@ -8,8 +8,8 @@ execution:
   max_turns: 4
   allowed_tools: [Bash]
   env:
-    EVAL_CMD: diff-coverage --help 2>&1 | head -1; echo "exit=$?"
+    EVAL_CMD: flutter-coverage --help 2>&1 | head -1; echo "exit=$?"
   prompt: |
-    Print the first line of diff-coverage --help.
+    Print the first line of flutter-coverage --help.
 context:
   scaffold_script: fixture.sh

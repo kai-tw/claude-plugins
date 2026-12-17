@@ -1,7 +1,7 @@
 schema_version: "1.1"
 name: coverage-stale-portable
 description: Stale coverage must fail closed on GNU and BSD stat; a fresh report must still pass.
-tags: [diff-coverage]
+tags: [flutter-coverage]
 plugins: ["../.."]
 runs: 1
 execution:

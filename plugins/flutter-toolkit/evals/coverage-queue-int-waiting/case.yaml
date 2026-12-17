@@ -1,7 +1,7 @@
 schema_version: "1.1"
 name: coverage-queue-int-waiting
-description: Sent INT the way a terminal sends Ctrl-C, to its whole process group, while it waits for a test slot another process has locked, diff-coverage stops waiting and exits 130 without running the test command, leaves no process behind, and once the holder ends, nothing of its own takes, writes or holds the slot.
-tags: [diff-coverage]
+description: Sent INT the way a terminal sends Ctrl-C, to its whole process group, while it waits for a test slot another process has locked, flutter-coverage stops waiting and exits 130 without running the test command, leaves no process behind, and once the holder ends, nothing of its own takes, writes or holds the slot.
+tags: [flutter-coverage]
 plugins: ["../.."]
 runs: 1
 execution:
@@ -10,6 +10,6 @@ execution:
   env:
     EVAL_CMD: bash check.sh
   prompt: |
-    With the machine's only test slot locked by a process that ends 8 seconds later and a wait of 30 seconds, start diff-coverage on one file in a process group of its own with INT handled as a terminal would; once it says it is waiting, send INT to that process group, and stop the group after 20 seconds if diff-coverage is still running. Then end the holder and wait 3 seconds. Print whether it stopped, its exit code, whether the test command ran, whether the slot is free afterwards, whose name its slot file carries and how many processes are left.
+    With the machine's only test slot locked by a process that ends 8 seconds later and a wait of 30 seconds, start flutter-coverage on one file in a process group of its own with INT handled as a terminal would; once it says it is waiting, send INT to that process group, and stop the group after 20 seconds if flutter-coverage is still running. Then end the holder and wait 3 seconds. Print whether it stopped, its exit code, whether the test command ran, whether the slot is free afterwards, whose name its slot file carries and how many processes are left.
 context:
   scaffold_script: fixture.sh

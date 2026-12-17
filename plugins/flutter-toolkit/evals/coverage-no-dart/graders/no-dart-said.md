@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: '^ci: diff-coverage: no changed lib/\*\*\.dart files — nothing to measure\.$'
+pattern: '^ci: flutter-coverage: no changed lib/\*\*\.dart files — nothing to measure\.$'
 flags: m
 arm: with-only
 ---

@@ -4,7 +4,7 @@ How to run either check on PRs, on a self-hosted runner. Whether each runs on
 every PR, on a schedule or by hand, and whether a gap fails the PR, is the
 project's own standard: write it in its CLAUDE.md, and wire the workflow to match.
 
-- **Line coverage.** `diff-coverage --diff <PR base>` reports each line the PR
+- **Line coverage.** `flutter-coverage --diff <PR base>` reports each line the PR
   changed that no test executed, and exits 1 when there is any; add
   `continue-on-error: true` to its job for coverage that reports without failing
   the PR. It queues the test run for a
@@ -70,7 +70,7 @@ jobs:
       - name: Prepare
         run: flutter pub get && dart run build_runner build --delete-conflicting-outputs
       - name: Line coverage
-        run: diff-coverage --diff "origin/$GITHUB_BASE_REF" -- flutter test
+        run: flutter-coverage --diff "origin/$GITHUB_BASE_REF" -- flutter test
   mutation:
     needs: coverage
     runs-on: [self-hosted, flutter]

@@ -51,7 +51,7 @@
 #   UNMEASURABLE; as a statement (`if (x == null) throw …;`) it is measured.
 #
 # USAGE
-#   diff-coverage [--diff <ref> | --files a.dart …] -- <test-command…>
+#   flutter-coverage [--diff <ref> | --files a.dart …] -- <test-command…>
 #
 #   Only changed `lib/**.dart` files are measured: `flutter test --coverage`
 #   records nothing else.
@@ -60,7 +60,7 @@
 #   branch — a PR's own base, in CI.
 #
 #   Pass a SCOPED test command, the same scope the change lives in:
-#     diff-coverage -- flutter test test/features/trash
+#     flutter-coverage -- flutter test test/features/trash
 #
 #   `--coverage --branch-coverage` is appended for you where absent. Run this
 #   from the repo root — the test command runs in the CALLER's working directory.
@@ -139,16 +139,16 @@ while [ $# -gt 0 ]; do
     # A flag this script does not know is never forwarded silently: passed on
     # into the test command, it widens the run to the whole suite while the
     # score looks normal.
-    -*)       echo "diff-coverage: unknown flag '$1'. The test command goes after \`--\`." >&2
-              echo "  usage: diff-coverage [--diff <ref> | --files a.dart …] -- <test-command…>" >&2
+    -*)       echo "flutter-coverage: unknown flag '$1'. The test command goes after \`--\`." >&2
+              echo "  usage: flutter-coverage [--diff <ref> | --files a.dart …] -- <test-command…>" >&2
               exit 2 ;;
     *)        break ;;
   esac
 done
 
-[ $# -gt 0 ] || { echo "diff-coverage: need a test command (e.g. diff-coverage -- flutter test test/features/trash)" >&2; exit 2; }
+[ $# -gt 0 ] || { echo "flutter-coverage: need a test command (e.g. flutter-coverage -- flutter test test/features/trash)" >&2; exit 2; }
 
-root=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "diff-coverage: not in a git repo" >&2; exit 2; }
+root=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "flutter-coverage: not in a git repo" >&2; exit 2; }
 cd "$root" || exit 2
 
 # --- what to measure --------------------------------------------------------
@@ -180,7 +180,7 @@ else
   # list, which reads downstream as "nothing changed" and exits 0 — a check that
   # could not run, wearing the face of one that passed.
   [ -n "$resolved" ] || {
-    echo "diff-coverage: no base ref resolves (tried: $(printf %s\\n $tried | awk '!s[$0]++' | paste -sd' ' -)) — pass --files to say what to measure." >&2
+    echo "flutter-coverage: no base ref resolves (tried: $(printf %s\\n $tried | awk '!s[$0]++' | paste -sd' ' -)) — pass --files to say what to measure." >&2
     exit 2
   }
   base=$resolved
@@ -191,7 +191,7 @@ else
            | grep -vE '\.(g|freezed|config|gen)\.dart$|^lib/generated/' )
 fi
 files=$(printf '%s\n' "$files" | grep -v '^$' | while IFS= read -r f; do [ -f "$f" ] && printf '%s\n' "$f"; done)
-[ -n "$files" ] || { echo "diff-coverage: no changed lib/**.dart files — nothing to measure."; exit 0; }
+[ -n "$files" ] || { echo "flutter-coverage: no changed lib/**.dart files — nothing to measure."; exit 0; }
 count_files=$(printf '%s\n' "$files" | grep -c .)
 
 # --- run --------------------------------------------------------------------
@@ -215,8 +215,8 @@ set -- "$@"
 case " $* " in *" --coverage "*) ;; *) set -- "$@" --coverage ;; esac
 case " $* " in *" --branch-coverage "*) ;; *) set -- "$@" --branch-coverage ;; esac
 
-echo "diff-coverage: ${count_files} changed file(s); drift table definitions and logic-free const constructors are not measured."
-echo "diff-coverage: running — $*"
+echo "flutter-coverage: ${count_files} changed file(s); drift table definitions and logic-free const constructors are not measured."
+echo "flutter-coverage: running — $*"
 started=$(date +%s)
 # A test slot is taken only here, once there is something to run: a change with
 # no Dart file passes without waiting for one, even while every slot is held.
@@ -230,8 +230,8 @@ elapsed=$(( $(date +%s) - started ))
 # have exited before the lines it was going to execute, so the gaps below would
 # be artefacts of the failure rather than findings about the tests.
 if [ "$test_rc" -ne 0 ]; then
-  echo "diff-coverage: THE SUITE FAILED (exit ${test_rc}) — nothing was measured." >&2
-  echo "diff-coverage: line coverage from a failing suite is meaningless; a test that fails early never runs the lines it was going to cover. Fix the suite first." >&2
+  echo "flutter-coverage: THE SUITE FAILED (exit ${test_rc}) — nothing was measured." >&2
+  echo "flutter-coverage: line coverage from a failing suite is meaningless; a test that fails early never runs the lines it was going to cover. Fix the suite first." >&2
   exit 2
 fi
 
@@ -239,7 +239,7 @@ after=0
 [ -f "$LCOV" ] && after=$(stat -c %Y "$LCOV" 2>/dev/null || stat -f %m "$LCOV" 2>/dev/null || echo 0)
 if [ ! -f "$LCOV" ] || [ "$after" -le "$before" ]; then
   cat >&2 <<EOF
-diff-coverage: NO COVERAGE WAS WRITTEN. Nothing was measured — this is not full
+flutter-coverage: NO COVERAGE WAS WRITTEN. Nothing was measured — this is not full
 coverage and not a pass of any kind.
 
   expected: $root/$LCOV  (written by this run)
@@ -366,11 +366,11 @@ nocode=""
 is_flutter=""
 grep -qE '^[[:space:]]*sdk:[[:space:]]*flutter[[:space:]]*$' pubspec.yaml 2>/dev/null && is_flutter=1
 if [ -n "$unloaded" ] && [ -z "$is_flutter" ]; then
-  echo "diff-coverage: not a Flutter package (no \`sdk: flutter\` in pubspec.yaml), so the import-only test did not run and every absent file stays NOT-LOADED." >&2
+  echo "flutter-coverage: not a Flutter package (no \`sdk: flutter\` in pubspec.yaml), so the import-only test did not run and every absent file stays NOT-LOADED." >&2
 fi
 if [ -n "$unloaded" ] && [ -n "$is_flutter" ]; then
   pkg=$(sed -n 's/^name:[[:space:]]*//p' pubspec.yaml | head -1 | tr -d "\"' ")
-  probe_dir="$root/build/diff-coverage-import-test"
+  probe_dir="$root/build/flutter-coverage-import-test"
   mkdir -p "$probe_dir"
   probed=""
   {
@@ -382,7 +382,7 @@ if [ -n "$unloaded" ] && [ -n "$is_flutter" ]; then
       printf "import 'package:%s/%s' as p%d;\n" "$pkg" "${f#lib/}" "$i"
       probed="${probed}${f}"$'\n'; i=$((i + 1))
     done <<< "$unloaded"
-    printf "void main() => test('diff-coverage import-only test', () {});\n"
+    printf "void main() => test('flutter-coverage import-only test', () {});\n"
   } > "$probe_dir/probe_test.dart"
   if [ -n "$probed" ]; then
     TEST_QUEUE_NOTICE_FD=3 run_queued flutter test "$probe_dir/probe_test.dart" --coverage \
@@ -399,7 +399,7 @@ if [ -n "$unloaded" ] && [ -n "$is_flutter" ]; then
       unloaded=$(printf '%s' "$unloaded" | grep -vxF -f <(printf '%s' "$nocode") || true)
       [ -n "$unloaded" ] && unloaded="${unloaded}"$'\n'
     else
-      echo "diff-coverage: the import-only test did not run ($probe_dir/log), so every absent file stays NOT-LOADED." >&2
+      echo "flutter-coverage: the import-only test did not run ($probe_dir/log), so every absent file stays NOT-LOADED." >&2
     fi
   fi
 fi
@@ -429,7 +429,7 @@ while IFS= read -r f; do
   IFS=$'\t' read -r v g p <<< "$(verdict "$f")"
   printf '%-10s %8s %8s  %s\n' "$v" "$g" "$p" "$f"
 done <<< "$files"
-echo "diff-coverage: elapsed ${elapsed}s."
+echo "flutter-coverage: elapsed ${elapsed}s."
 
 drift_note() {
   printf '%s\n' "$drift" | awk -F'\t' 'NF { n[$1]++ } END { for (f in n) printf "  %s: %d line(s)\n", f, n[f] }' | sort
@@ -532,15 +532,15 @@ head_sha=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
     printf '\n</details>\n'
   fi
 } > "$REPORT"
-echo "diff-coverage: report section — $REPORT"
+echo "flutter-coverage: report section — $REPORT"
 
 if [ "$n_gaps" -gt 0 ]; then
   echo
-  echo "diff-coverage: a line no test can execute by construction is a miscount in diff-coverage, to be fixed there."
+  echo "flutter-coverage: a line no test can execute by construction is a miscount in flutter-coverage, to be fixed there."
 fi
 
 if [ "$n_unloaded" -gt 0 ] || [ "$n_gaps" -gt 0 ] || [ "$n_prag" -gt 0 ] || [ "$n_unmeas" -gt 0 ]; then
-  echo "diff-coverage: findings — ${n_unloaded} not-loaded file(s), ${n_gaps} unexecuted line(s), ${n_unmeas} unmeasurable throw(s), ${n_prag} pragma(s)." >&2
+  echo "flutter-coverage: findings — ${n_unloaded} not-loaded file(s), ${n_gaps} unexecuted line(s), ${n_unmeas} unmeasurable throw(s), ${n_prag} pragma(s)." >&2
   exit 1
 fi
 exit 0

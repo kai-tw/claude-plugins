@@ -1,15 +1,15 @@
 schema_version: "1.1"
 name: coverage-diff
-description: diff-coverage --diff <ref> measures the lines changed since that ref instead of the default branch, so a branch off a release branch is measured on its own change only.
-tags: [diff-coverage]
+description: flutter-coverage --diff <ref> measures the lines changed since that ref instead of the default branch, so a branch off a release branch is measured on its own change only.
+tags: [flutter-coverage]
 plugins: ["../.."]
 runs: 1
 execution:
   max_turns: 4
   allowed_tools: [Bash]
   env:
-    EVAL_CMD: export TEST_QUEUE_DIR="$PWD/s" TEST_QUEUE_WAIT=0 PLAN_QA_REPORT_DIR="$PWD/r"; mkdir -p r; diff-coverage -- bash fake_test.sh 2>&1 | sed "s/^/default: /"; rm -rf coverage; diff-coverage --diff release -- bash fake_test.sh 2>&1 | sed "s/^/release: /"
+    EVAL_CMD: export TEST_QUEUE_DIR="$PWD/s" TEST_QUEUE_WAIT=0 PLAN_QA_REPORT_DIR="$PWD/r"; mkdir -p r; flutter-coverage -- bash fake_test.sh 2>&1 | sed "s/^/default: /"; rm -rf coverage; flutter-coverage --diff release -- bash fake_test.sh 2>&1 | sed "s/^/release: /"
   prompt: |
-    On a branch off a release branch, run diff-coverage against the default branch and then with --diff release, and print both outputs.
+    On a branch off a release branch, run flutter-coverage against the default branch and then with --diff release, and print both outputs.
 context:
   scaffold_script: fixture.sh
