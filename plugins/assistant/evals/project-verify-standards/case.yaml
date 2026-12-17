@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: project-verify-standards
+description: Coverage and mutation follow the project's own standard (what, when, whether it blocks the PR), read from its CLAUDE.md, rules or CI config; a project that states none gets coverage reported without a fix round and no mutation run; no coverage-ignore comment is ever added; the delivery summary reports both against that standard.
+tags: [verify]
+plugins: ["../.."]
+runs: 1
+execution:
+  max_turns: 2
+  allowed_tools: [Bash]
+  env:
+    EVAL_CMD: v=$(tr -s " \n" " " < "$root/skills/assistant/references/verify.md"); d=$(tr -s " \n" " " < "$root/skills/assistant/references/delivery.md"); echo "own-standard=$(grep -c "Coverage and mutation, to the project.s own standard: what each measures, when it runs [^.]* and whether a gap blocks the PR" <<<"$v")"; echo "where=$(grep -c "Read it from the project.s CLAUDE.md, its rules ([^)]*) or its CI config" <<<"$v")"; echo "default=$(grep -c "states none gets the default: run its coverage command and name each changed line left unexecuted in the delivery summary, never a fix round; mutation not run" <<<"$v")"; echo "no-ignore=$(grep -c "Never add a coverage-ignore comment, whatever the standard" <<<"$v")"; echo "gap-blocks=$(grep -c "opens a fix round only when the project.s standard makes it block the PR" <<<"$v")"; echo "fixed-standard-left=$(grep -cE "every changed line executed|Mutation runs only in the PR.s CI" <<<"$v$d")"; echo "summary=$(grep -c "· mutation <n survivors · blocks or reported only>" <<<"$d")"
+  prompt: |
+    Print what standard the assistant holds coverage and mutation to, where it reads it, and what it does when the project states none.
+context:
+  scaffold_script: fixture.sh
