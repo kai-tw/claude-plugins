@@ -14,8 +14,8 @@ allowed-tools:
 
 - `diff-coverage -- <scoped test command>` — per **line**, not per percent: lists each
   changed `lib/**.dart` line no test executed (`flutter test` records nothing outside
-  `lib/`). It only reports, exit 0; `--fail-on-gap` exits 1 on any finding, for a
-  project whose own standard blocks on it. Every `// coverage:ignore-*` pragma (and
+  `lib/`). Exit 0 means no findings, 1 means findings, the
+  same either way; whether that blocks anything is the project's call. Every `// coverage:ignore-*` pragma (and
   `// coverage-ignore:`, which exempts nothing) in a changed file is listed, since
   the lines it hides were not measured.
   Two exceptions are built in, and the report counts the lines each leaves out:

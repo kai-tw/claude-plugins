@@ -14,9 +14,9 @@
 #
 # IT MEASURES; THE PROJECT DECIDES
 #   Whether a gap blocks a PR, and when this runs at all, is the project's own
-#   standard. By default this only reports: exit 0 whenever it measured.
-#   `--fail-on-gap` makes any finding below exit 1, for a project whose CI
-#   blocks on it.
+#   standard. This only reports what it measured, the same way every time; the
+#   exit code is part of that report (1 means findings, as `diff` exits 1 on a
+#   difference), and a project that does not block ignores it in CI.
 #
 #   `flutter test` drops lines under `// coverage:ignore-line` / `-start` …
 #   `-end` / `-file` from `lcov.info` before this script reads it, so an
@@ -51,7 +51,7 @@
 #   UNMEASURABLE; as a statement (`if (x == null) throw …;`) it is measured.
 #
 # USAGE
-#   diff-coverage [--diff <ref> | --files a.dart …] [--fail-on-gap] -- <test-command…>
+#   diff-coverage [--diff <ref> | --files a.dart …] -- <test-command…>
 #
 #   Only changed `lib/**.dart` files are measured: `flutter test --coverage`
 #   records nothing else.
@@ -73,10 +73,9 @@
 #   none.
 #
 # EXIT
-#   0  measured; the report lists every finding (with --fail-on-gap: none found)
-#   1  only with --fail-on-gap: at least one unexecuted line or branch, a changed
-#      file no test loaded at all, a changed file carrying a coverage pragma, or
-#      an unmeasurable throw
+#   0  measured, no findings: every changed line executed
+#   1  measured, with findings: at least one unexecuted line or branch, a changed
+#      file no test loaded at all, a coverage pragma, or an unmeasurable throw
 #   2  nothing was measured (no repo, no base ref, no lcov, the run did not
 #      happen)
 #   75 no test slot came free within TEST_QUEUE_WAIT, for the test command or
@@ -127,7 +126,6 @@ stop_queued() {
 
 EXPLICIT_FILES=""
 DIFF_BASE=""
-FAIL_ON_GAP=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --files)  shift
@@ -136,14 +134,13 @@ while [ $# -gt 0 ]; do
               done
               [ "${1:-}" = "--" ] && shift ;;
     --diff)   DIFF_BASE="${2:?--diff needs a ref}"; shift 2 ;;
-    --fail-on-gap) FAIL_ON_GAP=1; shift ;;
     --)       shift; break ;;
     -h|--help) sed -n '2,90p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     # A flag this script does not know is never forwarded silently: passed on
     # into the test command, it widens the run to the whole suite while the
     # score looks normal.
     -*)       echo "diff-coverage: unknown flag '$1'. The test command goes after \`--\`." >&2
-              echo "  usage: diff-coverage [--diff <ref> | --files a.dart …] [--fail-on-gap] -- <test-command…>" >&2
+              echo "  usage: diff-coverage [--diff <ref> | --files a.dart …] -- <test-command…>" >&2
               exit 2 ;;
     *)        break ;;
   esac
@@ -539,11 +536,11 @@ echo "diff-coverage: report section — $REPORT"
 
 if [ "$n_gaps" -gt 0 ]; then
   echo
-  echo "diff-coverage: a line no test can execute by construction is a miscount that is fixed in diff-coverage, never by reshaping the code."
+  echo "diff-coverage: a line no test can execute by construction is a miscount in diff-coverage, to be fixed there."
 fi
 
-if [ -n "$FAIL_ON_GAP" ] && { [ "$n_unloaded" -gt 0 ] || [ "$n_gaps" -gt 0 ] || [ "$n_prag" -gt 0 ] || [ "$n_unmeas" -gt 0 ]; }; then
-  echo "diff-coverage: --fail-on-gap — ${n_unloaded} not-loaded file(s), ${n_gaps} unexecuted line(s), ${n_unmeas} unmeasurable throw(s), ${n_prag} pragma(s)." >&2
+if [ "$n_unloaded" -gt 0 ] || [ "$n_gaps" -gt 0 ] || [ "$n_prag" -gt 0 ] || [ "$n_unmeas" -gt 0 ]; then
+  echo "diff-coverage: findings — ${n_unloaded} not-loaded file(s), ${n_gaps} unexecuted line(s), ${n_unmeas} unmeasurable throw(s), ${n_prag} pragma(s)." >&2
   exit 1
 fi
 exit 0

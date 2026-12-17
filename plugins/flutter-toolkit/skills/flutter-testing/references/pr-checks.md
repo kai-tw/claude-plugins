@@ -5,8 +5,9 @@ every PR, on a schedule or by hand, and whether a gap fails the PR, is the
 project's own standard: write it in its CLAUDE.md, and wire the workflow to match.
 
 - **Line coverage.** `diff-coverage --diff <PR base>` reports each line the PR
-  changed that no test executed, and exits 0. Add `--fail-on-gap` to fail the
-  job on any gap. It queues the test run for a
+  changed that no test executed, and exits 1 when there is any; add
+  `continue-on-error: true` to its job for coverage that reports without failing
+  the PR. It queues the test run for a
   machine-wide slot (`TEST_QUEUE_SLOTS`), held while the test process lives and
   freed when it exits however it exits, and exits 75 if none frees within
   `TEST_QUEUE_WAIT` seconds, so a runner shared with local sessions can fail
@@ -69,7 +70,6 @@ jobs:
       - name: Prepare
         run: flutter pub get && dart run build_runner build --delete-conflicting-outputs
       - name: Line coverage
-        # Add --fail-on-gap when the project's standard blocks a PR on a gap.
         run: diff-coverage --diff "origin/$GITHUB_BASE_REF" -- flutter test
   mutation:
     needs: coverage

@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: coverage-throw
-description: throw const has no DA record; a branch-coverage BRDA of 0 counts as a gap, throw branches in ?? / ternary expressions are listed as unmeasurable (exit 1 with --fail-on-gap), and fully executed files are COVERED.
+description: throw const has no DA record; a branch-coverage BRDA of 0 counts as a gap, throw branches in ?? / ternary expressions are listed as unmeasurable (exit 1), and fully executed files are COVERED.
 tags: [diff-coverage]
 plugins: ["../.."]
 runs: 1
@@ -8,7 +8,7 @@ execution:
   max_turns: 4
   allowed_tools: [Bash]
   env:
-    EVAL_CMD: export TEST_QUEUE_DIR="$PWD/s" TEST_QUEUE_WAIT=0 PLAN_QA_REPORT_DIR="$PWD"; diff-coverage --fail-on-gap --files lib/a.dart lib/b.dart lib/c.dart -- bash fake_test.sh; echo "rc=$?"; rm -rf coverage; diff-coverage --files lib/c.dart -- bash fake_test.sh; echo "clean=$?"
+    EVAL_CMD: export TEST_QUEUE_DIR="$PWD/s" TEST_QUEUE_WAIT=0 PLAN_QA_REPORT_DIR="$PWD"; diff-coverage --files lib/a.dart lib/b.dart lib/c.dart -- bash fake_test.sh; echo "rc=$?"; rm -rf coverage; diff-coverage --files lib/c.dart -- bash fake_test.sh; echo "clean=$?"
   prompt: |
     Run diff-coverage with a fake test command that writes a fixed lcov: first measure three files, then only the fully executed lib/c.dart. Print both outputs and exit codes.
 context:
