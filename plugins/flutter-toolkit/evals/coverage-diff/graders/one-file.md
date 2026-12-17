@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: '^release: flutter-coverage: 1 changed file'
+pattern: '^release: flutter-coverage: 1 file\(s\), changed since release'
 flags: m
 arm: with-only
 ---

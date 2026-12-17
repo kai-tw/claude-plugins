@@ -2,7 +2,7 @@
 name: flutter-testing
 description: >-
   `flutter-coverage` for Flutter/Dart projects: runs the given test command and reports
-  which changed lines were not executed; the project decides whether that blocks. Mutation testing is
+  which `lib/` lines were not executed; the project decides whether that blocks. Mutation testing is
   the engine's own command (`dart run dart_mutants`, `npx stryker run`).
   `<cmd> --help` for flags; `references/pr-checks.md` sets the checks up in CI.
   TRIGGER: run tests · coverage · mutation · Stryker · PR checks · CI runner
@@ -12,11 +12,11 @@ allowed-tools:
 
 # Flutter testing
 
-- `flutter-coverage -- <scoped test command>` — per **line**, not per percent: lists each
-  changed `lib/**.dart` line no test executed (`flutter test` records nothing outside
-  `lib/`). Exit 0 means no findings, 1 means findings, the
+- `flutter-coverage -- <test command>` — per **line**, not per percent: lists each
+  `lib/**.dart` line no test executed, every file in `lib/` by default (`flutter test`
+  records nothing outside it), generated files aside. Exit 0 means no findings, 1 means findings, the
   same either way; whether that blocks anything is the project's call. Every `// coverage:ignore-*` pragma (and
-  `// coverage-ignore:`, which exempts nothing) in a changed file is listed, since
+  `// coverage-ignore:`, which exempts nothing) in a measured file is listed, since
   the lines it hides were not measured.
   Two exceptions are built in, and the report counts the lines each leaves out:
   drift table definitions (column getters of a class extending drift's `Table`),
@@ -28,9 +28,9 @@ allowed-tools:
   test shows it has no executable line — NO-CODE. Runs with
   branch coverage, so a `throw const …` body no test entered is a gap; a `throw`
   inside `??` / `?:` is listed as unmeasurable; as a statement it is measured.
-  `--diff <ref>` measures the lines changed since `<ref>` — a PR's base, in CI. It
-  runs the test command only once a changed Dart file needs measuring; a change with
-  none exits 0 without running it.
+  `--diff <ref>` narrows it to the files changed since `<ref>` — a PR's base, in CI —
+  and `--files` to the files named. It runs the test command only once a Dart file
+  needs measuring; with none it exits 0 without running it.
   The test command, and the import-only test after it, queue for a machine-wide slot
   (`$TEST_QUEUE_SLOTS`, default by RAM) so concurrent sessions cannot exhaust memory.
   The slot is held while the test process lives and freed when it exits, however it

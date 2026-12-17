@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: coverage-diff
-description: flutter-coverage --diff <ref> measures the lines changed since that ref instead of the default branch, so a branch off a release branch is measured on its own change only.
+description: flutter-coverage --diff <ref> measures the lines changed since that ref instead of all of lib/, so a branch off a release branch is measured on its own change only; without --diff every lib/ file is measured.
 tags: [flutter-coverage]
 plugins: ["../.."]
 runs: 1

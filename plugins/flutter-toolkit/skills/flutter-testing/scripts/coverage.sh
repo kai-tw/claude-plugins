@@ -53,13 +53,13 @@
 # USAGE
 #   flutter-coverage [--diff <ref> | --files a.dart …] -- <test-command…>
 #
-#   Only changed `lib/**.dart` files are measured: `flutter test --coverage`
-#   records nothing else.
+#   Every `lib/**.dart` file is measured, generated files aside:
+#   `flutter test --coverage` records nothing outside `lib/`.
 #
-#   --diff <ref> measures the lines changed since <ref> instead of the default
-#   branch — a PR's own base, in CI.
+#   --diff <ref> narrows that to the files changed since <ref> — a PR's own
+#   base, in CI; the base is printed in the report header. --files names them.
 #
-#   Pass a SCOPED test command, the same scope the change lives in:
+#   A SCOPED test command keeps the run short; it then measures that scope:
 #     flutter-coverage -- flutter test test/features/trash
 #
 #   `--coverage --branch-coverage` is appended for you where absent. Run this
@@ -73,20 +73,16 @@
 #   none.
 #
 # EXIT
-#   0  measured, no findings: every changed line executed
-#   1  measured, with findings: at least one unexecuted line or branch, a changed
-#      file no test loaded at all, a coverage pragma, or an unmeasurable throw
-#   2  nothing was measured (no repo, no base ref, no lcov, the run did not
-#      happen)
+#   0  measured, no findings: every line in scope executed
+#   1  measured, with findings: at least one unexecuted line or branch, a file
+#      no test loaded at all, a coverage pragma, or an unmeasurable throw
+#   2  nothing was measured (no repo, --diff ref not found, no lcov, the run did
+#      not happen)
 #   75 no test slot came free within TEST_QUEUE_WAIT, for the test command or
 #      for the import-only test after it — busy, not broken; no file gets a
 #      verdict, and the refusal names who holds which slot
 #   130 / 143  stopped by INT / TERM; a running test command is sent TERM and
 #      waited for first
-#
-#   Scope is taken against `origin/<default branch>` when that ref exists, and
-#   the base used is printed in the report header. The LOCAL branch of the same
-#   name is the fallback, not the default: it only moves when someone pulls it.
 
 set -uo pipefail
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
@@ -135,7 +131,7 @@ while [ $# -gt 0 ]; do
               [ "${1:-}" = "--" ] && shift ;;
     --diff)   DIFF_BASE="${2:?--diff needs a ref}"; shift 2 ;;
     --)       shift; break ;;
-    -h|--help) sed -n '2,90p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,85p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     # A flag this script does not know is never forwarded silently: passed on
     # into the test command, it widens the run to the whole suite while the
     # score looks normal.
@@ -152,46 +148,29 @@ root=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "flutter-coverage: n
 cd "$root" || exit 2
 
 # --- what to measure --------------------------------------------------------
-# Scoped like the mutation check, deliberately: the two checks must measure
-# the same file set or "executed, then asserted" is being claimed over two
-# different populations. Generated files are excluded — nobody hand-writes them.
+# Generated files are excluded — nobody hand-writes them.
+lib_dart() { grep -E '^lib/.*\.dart$' | grep -vE '\.(g|freezed|config|gen)\.dart$|^lib/generated/'; }
 base=
 if [ -n "$EXPLICIT_FILES" ]; then
   files=$(printf '%s' "$EXPLICIT_FILES" | grep -v '^$')
-else
-  # Prefer the REMOTE-tracking ref. `origin/<branch>` is what the PR merges
-  # into and `git fetch` keeps it current without touching the working tree;
-  # the LOCAL branch of the same name only moves when someone checks it out and
-  # pulls, which a squash-merge workflow never does. A stale local base drags
-  # the three-dot merge-base backwards, so every PR merged since lands in
-  # scope and the check measures files this branch never opened — loudly, by name,
-  # with line counts. The base actually used is printed in the report header,
-  # so the next wrong one is visible instead of inferred.
-  base=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null)
-  base=${base#origin/}
-  [ -n "$base" ] || base=main
-  tried="origin/$base $base origin/main main"
-  [ -n "$DIFF_BASE" ] && tried=$DIFF_BASE
-  resolved=
-  for cand in $tried; do
-    git rev-parse --verify --quiet "$cand" >/dev/null 2>&1 && { resolved=$cand; break; }
-  done
-  # No base means no scope. Diffing an unresolvable ref yields an empty file
-  # list, which reads downstream as "nothing changed" and exits 0 — a check that
-  # could not run, wearing the face of one that passed.
-  [ -n "$resolved" ] || {
-    echo "flutter-coverage: no base ref resolves (tried: $(printf %s\\n $tried | awk '!s[$0]++' | paste -sd' ' -)) — pass --files to say what to measure." >&2
+elif [ -n "$DIFF_BASE" ]; then
+  # An unresolvable ref would diff to an empty file list, which reads as
+  # "nothing changed" — a check that could not run, looking like one that did.
+  git rev-parse --verify --quiet "$DIFF_BASE" >/dev/null 2>&1 || {
+    echo "flutter-coverage: --diff ref '$DIFF_BASE' does not resolve — fetch it, or pass --files to say what to measure." >&2
     exit 2
   }
-  base=$resolved
+  base=$DIFF_BASE
   files=$( { git diff --name-only "$base"...HEAD 2>/dev/null
-             git diff --name-only HEAD 2>/dev/null; } \
-           | sort -u \
-           | grep -E '^lib/.*\.dart$' \
-           | grep -vE '\.(g|freezed|config|gen)\.dart$|^lib/generated/' )
+             git diff --name-only HEAD 2>/dev/null; } | sort -u | lib_dart )
+else
+  files=$( { git ls-files lib; git ls-files --others --exclude-standard lib; } 2>/dev/null | sort -u | lib_dart )
 fi
 files=$(printf '%s\n' "$files" | grep -v '^$' | while IFS= read -r f; do [ -f "$f" ] && printf '%s\n' "$f"; done)
-[ -n "$files" ] || { echo "flutter-coverage: no changed lib/**.dart files — nothing to measure."; exit 0; }
+[ -n "$files" ] || {
+  if [ -n "$base" ]; then echo "flutter-coverage: no changed lib/**.dart files — nothing to measure."
+  else echo "flutter-coverage: no lib/**.dart files — nothing to measure."; fi
+  exit 0; }
 count_files=$(printf '%s\n' "$files" | grep -c .)
 
 # --- run --------------------------------------------------------------------
@@ -215,7 +194,8 @@ set -- "$@"
 case " $* " in *" --coverage "*) ;; *) set -- "$@" --coverage ;; esac
 case " $* " in *" --branch-coverage "*) ;; *) set -- "$@" --branch-coverage ;; esac
 
-echo "flutter-coverage: ${count_files} changed file(s); drift table definitions and logic-free const constructors are not measured."
+scope="${base:+changed since $base}"; scope="${scope:-${EXPLICIT_FILES:+named with --files}}"; scope="${scope:-all of lib/}"
+echo "flutter-coverage: ${count_files} file(s), ${scope}; drift table definitions and logic-free const constructors are not measured."
 echo "flutter-coverage: running — $*"
 started=$(date +%s)
 # A test slot is taken only here, once there is something to run: a change with
@@ -487,8 +467,8 @@ head_sha=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
 {
   printf '<!-- plan-qa:coverage sha=%s -->\n' "$head_sha"
   printf '### Line coverage\n\n'
-  printf 'Scope: %s changed file(s) vs `%s`, `%s`. Drift table definitions and logic-free const constructors are not measured.\n\n' \
-    "$count_files" "${base:---files}" "$*"
+  printf 'Scope: %s file(s), %s, `%s`. Drift table definitions and logic-free const constructors are not measured.\n\n' \
+    "$count_files" "$scope" "$*"
   printf '| Status | Gaps | Pragmas | File |\n|---|---:|---:|---|\n'
   while IFS= read -r f; do
     [ -n "$f" ] || continue
