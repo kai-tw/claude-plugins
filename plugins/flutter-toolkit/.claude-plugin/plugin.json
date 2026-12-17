@@ -1,8 +1,8 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "flutter-toolkit",
-  "version": "8.0.0",
-  "description": "plan-coverage runs a Flutter test command and checks that every changed line was executed; a Stop hook updates the plugin when its installed copy is behind the marketplace.",
+  "version": "9.0.0",
+  "description": "flutter-coverage runs a Flutter test command and reports which changed lines no test executed; a Stop hook updates the plugin when its installed copy is behind the marketplace.",
   "author": {
     "name": "Kai",
     "url": "https://github.com/kai-tw"

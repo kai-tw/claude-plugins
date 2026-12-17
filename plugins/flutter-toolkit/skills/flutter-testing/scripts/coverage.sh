@@ -8,25 +8,23 @@
 #   which lines run, mutation measures what the tests assert about them — and
 #   neither substitutes.
 #
-#   This check is per LINE, not per percent. A file at 92% and a file at 92% are
-#   not the same file: one missed a logging branch, the other missed the error
-#   path. The rule this enforces — for each changed file, either every line is
-#   executed, or the exception is NAMED WITH ITS REASON — is one a percentage
-#   cannot express. So the output is the list of unexecuted
-#   lines, and the pass condition is that there are none.
+#   This report is per LINE, not per percent. A file at 92% and a file at 92%
+#   are not the same file: one missed a logging branch, the other missed the
+#   error path. So the output is the list of unexecuted lines.
 #
-# THERE IS NO ESCAPE HATCH
-#   No comment exempts an unexecuted line: a reason written beside one becomes
-#   the thing written instead of the test. An unexecuted changed line is either
-#   tested or reported — the report is the honest record, not a comment.
+# IT MEASURES; THE PROJECT DECIDES
+#   Whether a gap blocks a PR, and when this runs at all, is the project's own
+#   standard. This only reports what it measured, the same way every time; the
+#   exit code is part of that report (1 means findings, as `diff` exits 1 on a
+#   difference), and a project that does not block ignores it in CI.
 #
-#   The toolchain's own pragmas are closed for the same reason. `flutter test`
-#   drops lines under `// coverage:ignore-line` / `-start` … `-end` / `-file`
-#   from `lcov.info` before this script reads it, so an unexecuted line under
-#   one looks exactly like an executed one. Any changed file that carries such
-#   a pragma — or a `// coverage-ignore: <reason>` comment, which exempts
-#   nothing and only claims to — blocks until it is removed. Generated files
-#   are excluded by name below and never get to that check.
+#   `flutter test` drops lines under `// coverage:ignore-line` / `-start` …
+#   `-end` / `-file` from `lcov.info` before this script reads it, so an
+#   unexecuted line under one looks exactly like an executed one. Every such
+#   pragma in a changed file — and every `// coverage-ignore: <reason>`
+#   comment, which exempts nothing — is listed, since the lines it hides were
+#   not measured. Generated files are excluded by name below and never get to
+#   that check.
 #
 # THE EXCEPTIONS LIVE HERE, AND ONLY HERE
 #   A kind of line no test can ever execute is left unmeasured by this script,
@@ -49,18 +47,20 @@
 #   that for statements: every block (if/else body, switch case, catch) gets a
 #   `BRDA:` record, and one at 0 is a gap, reported on the line the block opens.
 #   A `throw` inside `??` / `?:` — `x ?? (throw …)`, `c ? throw … : v` — gets
-#   no record of its own under either, whatever it throws, so it blocks as
-#   UNMEASURABLE until it is a statement (`if (x == null) throw …;`) this check
-#   can see.
+#   no record of its own under either, whatever it throws, so it is listed as
+#   UNMEASURABLE; as a statement (`if (x == null) throw …;`) it is measured.
 #
 # USAGE
-#   plan-coverage [--diff <ref> | --files a.dart …] -- <test-command…>
+#   flutter-coverage [--diff <ref> | --files a.dart …] -- <test-command…>
 #
-#   --diff <ref> measures the lines changed since <ref> instead of the default
-#   branch — a PR's own base, in CI.
+#   Every `lib/**.dart` file is measured, generated files aside:
+#   `flutter test --coverage` records nothing outside `lib/`.
 #
-#   Pass a SCOPED test command, the same scope the change lives in:
-#     plan-coverage -- flutter test test/features/trash
+#   --diff <ref> narrows that to the files changed since <ref> — a PR's own
+#   base, in CI; the base is printed in the report header. --files names them.
+#
+#   A SCOPED test command keeps the run short; it then measures that scope:
+#     flutter-coverage -- flutter test test/features/trash
 #
 #   `--coverage --branch-coverage` is appended for you where absent. Run this
 #   from the repo root — the test command runs in the CALLER's working directory.
@@ -73,20 +73,16 @@
 #   none.
 #
 # EXIT
-#   0  every changed line executed
-#   1  at least one unexecuted line or branch, a changed file no test loaded at
-#      all, a changed file carrying a coverage pragma, or an unmeasurable throw
-#   2  nothing was measured (no repo, no base ref, no lcov, the run did not
-#      happen)
+#   0  measured, no findings: every line in scope executed
+#   1  measured, with findings: at least one unexecuted line or branch, a file
+#      no test loaded at all, a coverage pragma, or an unmeasurable throw
+#   2  nothing was measured (no repo, --diff ref not found, no lcov, the run did
+#      not happen)
 #   75 no test slot came free within TEST_QUEUE_WAIT, for the test command or
 #      for the import-only test after it — busy, not broken; no file gets a
 #      verdict, and the refusal names who holds which slot
 #   130 / 143  stopped by INT / TERM; a running test command is sent TERM and
 #      waited for first
-#
-#   Scope is taken against `origin/<default branch>` when that ref exists, and
-#   the base used is printed in the report header. The LOCAL branch of the same
-#   name is the fallback, not the default: it only moves when someone pulls it.
 
 set -uo pipefail
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
@@ -135,63 +131,46 @@ while [ $# -gt 0 ]; do
               [ "${1:-}" = "--" ] && shift ;;
     --diff)   DIFF_BASE="${2:?--diff needs a ref}"; shift 2 ;;
     --)       shift; break ;;
-    -h|--help) sed -n '2,89p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,85p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     # A flag this script does not know is never forwarded silently: passed on
     # into the test command, it widens the run to the whole suite while the
     # score looks normal.
-    -*)       echo "plan-coverage: unknown flag '$1'. The test command goes after \`--\`." >&2
-              echo "  usage: plan-coverage [--diff <ref> | --files a.dart …] -- <test-command…>" >&2
+    -*)       echo "flutter-coverage: unknown flag '$1'. The test command goes after \`--\`." >&2
+              echo "  usage: flutter-coverage [--diff <ref> | --files a.dart …] -- <test-command…>" >&2
               exit 2 ;;
     *)        break ;;
   esac
 done
 
-[ $# -gt 0 ] || { echo "plan-coverage: need a test command (e.g. plan-coverage -- flutter test test/features/trash)" >&2; exit 2; }
+[ $# -gt 0 ] || { echo "flutter-coverage: need a test command (e.g. flutter-coverage -- flutter test test/features/trash)" >&2; exit 2; }
 
-root=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "plan-coverage: not in a git repo" >&2; exit 2; }
+root=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "flutter-coverage: not in a git repo" >&2; exit 2; }
 cd "$root" || exit 2
 
 # --- what to measure --------------------------------------------------------
-# Scoped like the mutation check, deliberately: the two checks must measure
-# the same file set or "executed, then asserted" is being claimed over two
-# different populations. Generated files are excluded — nobody hand-writes them.
+# Generated files are excluded — nobody hand-writes them.
+lib_dart() { grep -E '^lib/.*\.dart$' | grep -vE '\.(g|freezed|config|gen)\.dart$|^lib/generated/'; }
 base=
 if [ -n "$EXPLICIT_FILES" ]; then
   files=$(printf '%s' "$EXPLICIT_FILES" | grep -v '^$')
-else
-  # Prefer the REMOTE-tracking ref. `origin/<branch>` is what the PR merges
-  # into and `git fetch` keeps it current without touching the working tree;
-  # the LOCAL branch of the same name only moves when someone checks it out and
-  # pulls, which a squash-merge workflow never does. A stale local base drags
-  # the three-dot merge-base backwards, so every PR merged since lands in
-  # scope and the check measures files this branch never opened — loudly, by name,
-  # with line counts. The base actually used is printed in the report header,
-  # so the next wrong one is visible instead of inferred.
-  base=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null)
-  base=${base#origin/}
-  [ -n "$base" ] || base=main
-  tried="origin/$base $base origin/main main"
-  [ -n "$DIFF_BASE" ] && tried=$DIFF_BASE
-  resolved=
-  for cand in $tried; do
-    git rev-parse --verify --quiet "$cand" >/dev/null 2>&1 && { resolved=$cand; break; }
-  done
-  # No base means no scope. Diffing an unresolvable ref yields an empty file
-  # list, which reads downstream as "nothing changed" and exits 0 — a check that
-  # could not run, wearing the face of one that passed.
-  [ -n "$resolved" ] || {
-    echo "plan-coverage: no base ref resolves (tried: $(printf %s\\n $tried | awk '!s[$0]++' | paste -sd' ' -)) — pass --files to say what to measure." >&2
+elif [ -n "$DIFF_BASE" ]; then
+  # An unresolvable ref would diff to an empty file list, which reads as
+  # "nothing changed" — a check that could not run, looking like one that did.
+  git rev-parse --verify --quiet "$DIFF_BASE" >/dev/null 2>&1 || {
+    echo "flutter-coverage: --diff ref '$DIFF_BASE' does not resolve — fetch it, or pass --files to say what to measure." >&2
     exit 2
   }
-  base=$resolved
+  base=$DIFF_BASE
   files=$( { git diff --name-only "$base"...HEAD 2>/dev/null
-             git diff --name-only HEAD 2>/dev/null; } \
-           | sort -u \
-           | grep -E '^lib/.*\.dart$' \
-           | grep -vE '\.(g|freezed|config|gen)\.dart$|^lib/generated/' )
+             git diff --name-only HEAD 2>/dev/null; } | sort -u | lib_dart )
+else
+  files=$( { git ls-files lib; git ls-files --others --exclude-standard lib; } 2>/dev/null | sort -u | lib_dart )
 fi
 files=$(printf '%s\n' "$files" | grep -v '^$' | while IFS= read -r f; do [ -f "$f" ] && printf '%s\n' "$f"; done)
-[ -n "$files" ] || { echo "plan-coverage: no changed lib/**.dart files — nothing to measure."; exit 0; }
+[ -n "$files" ] || {
+  if [ -n "$base" ]; then echo "flutter-coverage: no changed lib/**.dart files — nothing to measure."
+  else echo "flutter-coverage: no lib/**.dart files — nothing to measure."; fi
+  exit 0; }
 count_files=$(printf '%s\n' "$files" | grep -c .)
 
 # --- run --------------------------------------------------------------------
@@ -215,8 +194,9 @@ set -- "$@"
 case " $* " in *" --coverage "*) ;; *) set -- "$@" --coverage ;; esac
 case " $* " in *" --branch-coverage "*) ;; *) set -- "$@" --branch-coverage ;; esac
 
-echo "plan-coverage: ${count_files} changed file(s); every line must be executed, drift table definitions and logic-free const constructors aside."
-echo "plan-coverage: running — $*"
+scope="${base:+changed since $base}"; scope="${scope:-${EXPLICIT_FILES:+named with --files}}"; scope="${scope:-all of lib/}"
+echo "flutter-coverage: ${count_files} file(s), ${scope}; drift table definitions and logic-free const constructors are not measured."
+echo "flutter-coverage: running — $*"
 started=$(date +%s)
 # A test slot is taken only here, once there is something to run: a change with
 # no Dart file passes without waiting for one, even while every slot is held.
@@ -230,8 +210,8 @@ elapsed=$(( $(date +%s) - started ))
 # have exited before the lines it was going to execute, so the gaps below would
 # be artefacts of the failure rather than findings about the tests.
 if [ "$test_rc" -ne 0 ]; then
-  echo "plan-coverage: THE SUITE FAILED (exit ${test_rc}) — nothing was measured." >&2
-  echo "plan-coverage: line coverage from a failing suite is meaningless; a test that fails early never runs the lines it was going to cover. Fix the suite first." >&2
+  echo "flutter-coverage: THE SUITE FAILED (exit ${test_rc}) — nothing was measured." >&2
+  echo "flutter-coverage: line coverage from a failing suite is meaningless; a test that fails early never runs the lines it was going to cover. Fix the suite first." >&2
   exit 2
 fi
 
@@ -239,7 +219,7 @@ after=0
 [ -f "$LCOV" ] && after=$(stat -c %Y "$LCOV" 2>/dev/null || stat -f %m "$LCOV" 2>/dev/null || echo 0)
 if [ ! -f "$LCOV" ] || [ "$after" -le "$before" ]; then
   cat >&2 <<EOF
-plan-coverage: NO COVERAGE WAS WRITTEN. Nothing was measured — this is not full
+flutter-coverage: NO COVERAGE WAS WRITTEN. Nothing was measured — this is not full
 coverage and not a pass of any kind.
 
   expected: $root/$LCOV  (written by this run)
@@ -355,7 +335,7 @@ done <<< "$files"
 # an interface, typedefs and consts, and a class whose only code is field
 # initializers all leave no record. The import-only test tells the two apart: a
 # test that only imports the absent files, run under coverage. A file still
-# absent there has no executable line, so it is NO-CODE and does not block.
+# absent there has no executable line, so it is NO-CODE, not NOT-LOADED.
 # Flutter packages only, since that test runs `flutter test` itself, whatever
 # the test command was, so a wrapper command such as `-- run-suite <scope>`
 # does not change whether it runs. A `part of`
@@ -366,11 +346,11 @@ nocode=""
 is_flutter=""
 grep -qE '^[[:space:]]*sdk:[[:space:]]*flutter[[:space:]]*$' pubspec.yaml 2>/dev/null && is_flutter=1
 if [ -n "$unloaded" ] && [ -z "$is_flutter" ]; then
-  echo "plan-coverage: not a Flutter package (no \`sdk: flutter\` in pubspec.yaml), so the import-only test did not run and every absent file stays NOT-LOADED." >&2
+  echo "flutter-coverage: not a Flutter package (no \`sdk: flutter\` in pubspec.yaml), so the import-only test did not run and every absent file stays NOT-LOADED." >&2
 fi
 if [ -n "$unloaded" ] && [ -n "$is_flutter" ]; then
   pkg=$(sed -n 's/^name:[[:space:]]*//p' pubspec.yaml | head -1 | tr -d "\"' ")
-  probe_dir="$root/build/plan-coverage-import-test"
+  probe_dir="$root/build/flutter-coverage-import-test"
   mkdir -p "$probe_dir"
   probed=""
   {
@@ -382,7 +362,7 @@ if [ -n "$unloaded" ] && [ -n "$is_flutter" ]; then
       printf "import 'package:%s/%s' as p%d;\n" "$pkg" "${f#lib/}" "$i"
       probed="${probed}${f}"$'\n'; i=$((i + 1))
     done <<< "$unloaded"
-    printf "void main() => test('plan-coverage import-only test', () {});\n"
+    printf "void main() => test('flutter-coverage import-only test', () {});\n"
   } > "$probe_dir/probe_test.dart"
   if [ -n "$probed" ]; then
     TEST_QUEUE_NOTICE_FD=3 run_queued flutter test "$probe_dir/probe_test.dart" --coverage \
@@ -399,7 +379,7 @@ if [ -n "$unloaded" ] && [ -n "$is_flutter" ]; then
       unloaded=$(printf '%s' "$unloaded" | grep -vxF -f <(printf '%s' "$nocode") || true)
       [ -n "$unloaded" ] && unloaded="${unloaded}"$'\n'
     else
-      echo "plan-coverage: the import-only test did not run ($probe_dir/log), so every absent file stays NOT-LOADED." >&2
+      echo "flutter-coverage: the import-only test did not run ($probe_dir/log), so every absent file stays NOT-LOADED." >&2
     fi
   fi
 fi
@@ -411,25 +391,25 @@ n_prag=$(printf '%s' "$pragmas" | grep -c . || true)
 n_unmeas=$(printf '%s' "$unmeasurable" | grep -c . || true)
 
 # One verdict per file, shared by the terminal table and the markdown one:
-# "<VERDICT>\t<gaps>\t<pragmas>".
+# "<STATUS>\t<gaps>\t<pragmas>".
 verdict() {
   if printf '%s\n' "$unloaded" | grep -qxF "$1"; then printf 'NOT-LOADED\t-\t-\n'; return; fi
-  local g p v=PASS
+  local g p v=COVERED
   printf '%s\n' "$nocode" | grep -qxF "$1" && v=NO-CODE
   g=$(printf '%s%s' "$unexecuted" "$unmeasurable" | grep -c "^${1}:" || true)
   p=$(printf '%s' "$pragmas"    | grep -c "^${1}:" || true)
-  if [ "$g" -gt 0 ] || [ "$p" -gt 0 ]; then v=FAIL; fi
+  if [ "$g" -gt 0 ] || [ "$p" -gt 0 ]; then v=GAPS; fi
   printf '%s\t%s\t%s\n' "$v" "$g" "$p"
 }
 
 echo
-printf '%-10s %8s %8s  %s\n' VERDICT GAPS PRAGMAS FILE
+printf '%-10s %8s %8s  %s\n' STATUS GAPS PRAGMAS FILE
 while IFS= read -r f; do
   [ -n "$f" ] || continue
   IFS=$'\t' read -r v g p <<< "$(verdict "$f")"
   printf '%-10s %8s %8s  %s\n' "$v" "$g" "$p" "$f"
 done <<< "$files"
-echo "plan-coverage: elapsed ${elapsed}s."
+echo "flutter-coverage: elapsed ${elapsed}s."
 
 drift_note() {
   printf '%s\n' "$drift" | awk -F'\t' 'NF { n[$1]++ } END { for (f in n) printf "  %s: %d line(s)\n", f, n[f] }' | sort
@@ -487,13 +467,13 @@ head_sha=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
 {
   printf '<!-- plan-qa:coverage sha=%s -->\n' "$head_sha"
   printf '### Line coverage\n\n'
-  printf 'Scope: %s changed file(s) vs `%s`, `%s`. Every changed line executed, drift table definitions and logic-free const constructors aside.\n\n' \
-    "$count_files" "${base:---files}" "$*"
-  printf '| Verdict | Gaps | Pragmas | File |\n|---|---:|---:|---|\n'
+  printf 'Scope: %s file(s), %s, `%s`. Drift table definitions and logic-free const constructors are not measured.\n\n' \
+    "$count_files" "$scope" "$*"
+  printf '| Status | Gaps | Pragmas | File |\n|---|---:|---:|---|\n'
   while IFS= read -r f; do
     [ -n "$f" ] || continue
     IFS=$'\t' read -r v g p <<< "$(verdict "$f")"
-    case "$v" in PASS|NO-CODE) ;; *) v="**$v**" ;; esac
+    case "$v" in COVERED|NO-CODE) ;; *) v="**$v**" ;; esac
     printf '| %s | %s | %s | `%s` |\n' "$v" "$g" "$p" "$f"
   done <<< "$files"
   if [ "$n_unloaded" -gt 0 ]; then
@@ -532,17 +512,15 @@ head_sha=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
     printf '\n</details>\n'
   fi
 } > "$REPORT"
-echo "plan-coverage: report section — $REPORT"
+echo "flutter-coverage: report section — $REPORT"
+
+if [ "$n_gaps" -gt 0 ]; then
+  echo
+  echo "flutter-coverage: a line no test can execute by construction is a miscount in flutter-coverage, to be fixed there."
+fi
 
 if [ "$n_unloaded" -gt 0 ] || [ "$n_gaps" -gt 0 ] || [ "$n_prag" -gt 0 ] || [ "$n_unmeas" -gt 0 ]; then
-  cat >&2 <<EOF
-
-plan-coverage: BLOCKED.
-$( [ "$n_unloaded" -gt 0 ] && printf '\n  %s changed file(s) appear NOWHERE in the coverage report — no test imports them.\n  That is not a low score; it is an unmeasured file, and mutation cannot see it\n  either (an unexecuted line produces no mutant to survive).\n' "$n_unloaded" )
-$( [ "$n_gaps" -gt 0 ] && printf '\n  %s unexecuted line(s). Add the test that runs each one. A line no test can\n  execute is a design finding — put it behind a seam a test can drive — and\n  no comment makes it pass. Before calling a gap a miscount, find how other\n  files cover the same kind of line; a line no test can execute by\n  construction is fixed in plan-coverage, never by reshaping the code.\n' "$n_gaps" )
-$( [ "$n_unmeas" -gt 0 ] && printf '\n  %s throw(s) inside ?? / ?: that no coverage record can see. Rewrite each as a\n  statement (`if (x == null) throw …;`) so branch coverage measures it, then\n  test it.\n' "$n_unmeas" )
-$( [ "$n_prag" -gt 0 ] && printf '\n  %s coverage pragma(s) in changed files. `coverage:ignore-*` removes lines from\n  the measurement before this check reads it; `coverage-ignore:` exempts nothing.\n  Remove them and let those lines be measured.\n' "$n_prag" )
-EOF
+  echo "flutter-coverage: findings — ${n_unloaded} not-loaded file(s), ${n_gaps} unexecuted line(s), ${n_unmeas} unmeasurable throw(s), ${n_prag} pragma(s)." >&2
   exit 1
 fi
 exit 0

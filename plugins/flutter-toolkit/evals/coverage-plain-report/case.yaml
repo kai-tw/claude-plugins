@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: coverage-plain-report
+description: flutter-coverage reports what it measured and nothing more — gaps listed, exit 1 when there are findings and 0 when there are none, no BLOCKED verdict, no instruction to the project, and no flag that changes the result.
+tags: [flutter-coverage]
+plugins: ["../.."]
+runs: 1
+execution:
+  max_turns: 4
+  allowed_tools: [Bash]
+  env:
+    EVAL_CMD: export TEST_QUEUE_DIR="$PWD/s" TEST_QUEUE_WAIT=0 PLAN_QA_REPORT_DIR="$PWD"; flutter-coverage --files lib/a.dart lib/b.dart -- bash fake_test.sh 2>&1; echo "gaps=$?"; rm -rf coverage; flutter-coverage --files lib/c.dart -- bash fake_test.sh >/dev/null 2>&1; echo "clean=$?"
+  prompt: |
+    Run flutter-coverage on two files with gaps, then on a fully executed file, and print the output and both exit codes.
+context:
+  scaffold_script: fixture.sh

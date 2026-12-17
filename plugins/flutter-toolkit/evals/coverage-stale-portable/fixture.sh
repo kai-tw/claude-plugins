@@ -24,7 +24,7 @@ for mode in native bsd; do
     touch -t 200001010000 coverage/lcov.info
     if [ "$kind" = stale ]; then cmd=true; else cmd=./write_lcov.sh; fi
     if [ "$mode" = bsd ]; then export PATH="$PWD/bsd-bin:$original_path"; else export PATH="$original_path"; fi
-    result=$(plan-coverage --files lib/example.dart -- "$cmd" 2>&1); rc=$?
+    result=$(flutter-coverage --files lib/example.dart -- "$cmd" 2>&1); rc=$?
     printf '%s-%s rc=%s\n' "$mode" "$kind" "$rc"
     if [[ "$result" == *'integer expression expected'* ]]; then echo "$mode-$kind invalid-integer"; fi
   done

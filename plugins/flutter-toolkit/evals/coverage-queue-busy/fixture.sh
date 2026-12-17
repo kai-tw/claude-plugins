@@ -4,7 +4,7 @@
 # changes lib/a.dart. fake_test.sh stands in for `flutter test` and leaves a marker
 # file when it runs. check.sh holds the only test slot for another repo: a live
 # process locks slot-1 and writes into it that it started 65 s ago. check.sh runs
-# plan-coverage on each branch, prints the output, exit code, seconds taken and
+# flutter-coverage on each branch, prints the output, exit code, seconds taken and
 # whether the test command ran, then whether the holder still holds its slot.
 # A slot is held while its file is locked: slot() reports whether an exclusive flock
 # could be taken on it right now.
@@ -34,7 +34,7 @@ holder=$!
 for _ in $(seq 1 25); do [ "$(slot s/slot-1)" = held ] && break; sleep 0.2; done
 for b in ci code; do
   start=$(date +%s)
-  (cd r && git switch -q "$b" && plan-coverage --diff main -- bash "$w/fake_test.sh") > "out-$b.txt" 2>&1
+  (cd r && git switch -q "$b" && flutter-coverage --diff main -- bash "$w/fake_test.sh") > "out-$b.txt" 2>&1
   rc=$?
   echo "$b: took=$(( $(date +%s) - start ))s"
   sed "s/^/$b: /" "out-$b.txt"

@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: '^read-only: plan-coverage: WARNING .*cannot use .*/ro.*WITHOUT a test slot'
+pattern: '^read-only: flutter-coverage: WARNING .*cannot use .*/ro.*WITHOUT a test slot'
 flags: m
 arm: with-only
 ---

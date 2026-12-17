@@ -4,11 +4,11 @@
 # and on INT or TERM takes 1 s to shut down, records whether its slot is still
 # locked at that point and exits 143; left alone it leaves a marker file and writes a
 # fully executed lcov.
-# check.sh starts plan-coverage on lib/a.dart with one free slot through perl, which
+# check.sh starts flutter-coverage on lib/a.dart with one free slot through perl, which
 # restores INT's default action (a background job of a script starts with INT
 # ignored) and makes it a process group leader, as a terminal's foreground job is;
 # once the test command has started it sends INT to that group, kills the group if
-# plan-coverage is still running 20 s later, prints what the case grades and kills
+# flutter-coverage is still running 20 s later, prints what the case grades and kills
 # whatever is left.
 # A slot is held while its file is locked: slot() reports whether an exclusive flock
 # could be taken on it right now.
@@ -42,7 +42,7 @@ slot() {
   else echo held; fi
 }
 perl -e '$SIG{INT} = "DEFAULT"; setpgrp(0, 0); exec @ARGV or die "exec: $!"' \
-  plan-coverage --files lib/a.dart -- bash "$w/fake_test.sh" > out.txt 2>&1 &
+  flutter-coverage --files lib/a.dart -- bash "$w/fake_test.sh" > out.txt 2>&1 &
 pc=$!
 for _ in $(seq 1 50); do [ -s test.pid ] && break; sleep 0.2; done
 if [ -s test.pid ]; then echo "test-started=yes"; else echo "test-started=no"; fi

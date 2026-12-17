@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Scaffold for the eval workspace. Runs only under --scaffold / evals/run.sh.
 # fake_test.sh stands in for `flutter test`: it appends a line to runs.txt each time
-# it runs, then writes a fully executed lcov. check.sh runs plan-coverage on
+# it runs, then writes a fully executed lcov. check.sh runs flutter-coverage on
 # lib/a.dart twice, each in the background and killed if it is still running after
 # 15 s, so a run that never ends fails the case instead of hanging the runner:
 # `dev-null` points TEST_QUEUE_DIR under /dev/null, where no directory can be made;
@@ -23,7 +23,7 @@ chmod 555 ro
 for leg in dev-null:/dev/null/slots "read-only:$w/ro"; do
   name=${leg%%:*}
   rm -rf runs.txt coverage
-  TEST_QUEUE_DIR=${leg#*:} plan-coverage --files lib/a.dart -- bash "$w/fake_test.sh" > out.txt 2>&1 &
+  TEST_QUEUE_DIR=${leg#*:} flutter-coverage --files lib/a.dart -- bash "$w/fake_test.sh" > out.txt 2>&1 &
   pc=$!
   for _ in $(seq 1 75); do kill -0 "$pc" 2>/dev/null || break; sleep 0.2; done
   {

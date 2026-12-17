@@ -1,10 +1,13 @@
-# PR checks — line coverage and mutation, both blocking
+# PR checks — line coverage and mutation
 
-Two checks on every PR, on a self-hosted runner. Make both jobs required
-checks where the plan allows it.
+How to run either check on PRs, on a self-hosted runner. Whether each runs on
+every PR, on a schedule or by hand, and whether a gap fails the PR, is the
+project's own standard: write it in its CLAUDE.md, and wire the workflow to match.
 
-- **Line coverage.** `plan-coverage --diff <PR base>` fails the job when a
-  line the PR changed isn't executed by any test. It queues the test run for a
+- **Line coverage.** `flutter-coverage --diff <PR base>` reports each line the PR
+  changed that no test executed, and exits 1 when there is any; add
+  `continue-on-error: true` to its job for coverage that reports without failing
+  the PR. It queues the test run for a
   machine-wide slot (`TEST_QUEUE_SLOTS`), held while the test process lives and
   freed when it exits however it exits, and exits 75 if none frees within
   `TEST_QUEUE_WAIT` seconds, so a runner shared with local sessions can fail
@@ -14,11 +17,12 @@ checks where the plan allows it.
   <PR base> --test-command "flutter test"` mutates only the lines the PR
   changed, one mutant a line, and the job fails while any mutant survives on
   one of them; the survivors are in the engine's report in the job log.
-  `--test-command` is required. A JS/TS package runs `npx stryker run` with
-  `thresholds.break: 100` in its Stryker config, so any survivor fails the
-  check, and needs no step in the workflow below. `dart_mutants` is a
-  `dev_dependency` of the project and checks its version against github.com, so
-  the runner needs network access to it.
+  `--test-command` is required. A JS/TS package runs `npx stryker run`; its
+  Stryker config's `thresholds.break` decides when a survivor fails the check
+  (`100` for any survivor), and it needs no step in the workflow below.
+  `dart_mutants` is a `dev_dependency` of the project and checks its version
+  against github.com, so the runner needs network access to it. For mutation
+  that reports without failing the PR, add `continue-on-error: true` to its job.
 
 ## The runner
 
@@ -66,7 +70,7 @@ jobs:
       - name: Prepare
         run: flutter pub get && dart run build_runner build --delete-conflicting-outputs
       - name: Line coverage
-        run: plan-coverage --diff "origin/$GITHUB_BASE_REF" -- flutter test
+        run: flutter-coverage --diff "origin/$GITHUB_BASE_REF" -- flutter test
   mutation:
     needs: coverage
     runs-on: [self-hosted, flutter]
@@ -86,6 +90,9 @@ The checkout is the PR's head, not GitHub's merge commit, so the lines the
 engine reports are the lines of the PR's diff. A push to the PR cancels the run
 still going for the previous one.
 
-Mutation runs only once coverage passes. Don't add `if: always()` to it: a PR
-that fails coverage changes anyway, and an `always()` step keeps running after
-the workflow is cancelled.
+Mutation runs only once the coverage job succeeds. Don't add `if: always()` to
+it: an `always()` step keeps running after the workflow is cancelled.
+
+For a project that checks on a schedule instead of on every PR, replace
+`pull_request:` with `schedule:` (a `cron:` line) and `workflow_dispatch:`, and
+point `--diff` at the commit the previous check covered.

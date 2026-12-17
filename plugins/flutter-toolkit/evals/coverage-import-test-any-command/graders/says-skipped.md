@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: '^dart: plan-coverage: not a Flutter package .* the import-only test did not run'
+pattern: '^dart: flutter-coverage: not a Flutter package .* the import-only test did not run'
 flags: m
 arm: with-only
 ---

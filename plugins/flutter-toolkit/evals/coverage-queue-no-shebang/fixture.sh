@@ -4,7 +4,7 @@
 # line records whether bash runs it (BASH_VERSION is set only under bash); its
 # second assigns a bash array, a syntax error under a POSIX sh such as dash, so the
 # lcov it writes after that exists only when bash runs it. check.sh runs
-# plan-coverage on lib/a.dart with suite in the background, killed if it is still
+# flutter-coverage on lib/a.dart with suite in the background, killed if it is still
 # running after 20 s, and prints what the case grades.
 set -euo pipefail
 git init -q
@@ -20,7 +20,7 @@ chmod +x suite
 cat > check.sh <<'SH'
 w=$PWD
 export TEST_QUEUE_DIR="$w/s" TEST_QUEUE_SLOTS=1 TEST_QUEUE_WAIT=0 PLAN_QA_REPORT_DIR="$w/report"
-plan-coverage --files lib/a.dart -- "$w/suite" > out.txt 2>&1 &
+flutter-coverage --files lib/a.dart -- "$w/suite" > out.txt 2>&1 &
 pc=$!
 for _ in $(seq 1 100); do kill -0 "$pc" 2>/dev/null || break; sleep 0.2; done
 if kill -0 "$pc" 2>/dev/null; then
