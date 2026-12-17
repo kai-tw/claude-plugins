@@ -23,7 +23,7 @@
     },
     {
       "name": "flutter-toolkit",
-      "description": "plan-coverage runs a Flutter test command and checks that every changed line was executed",
+      "description": "diff-coverage runs a Flutter test command and reports which changed lines no test executed",
       "source": "./plugins/flutter-toolkit",
       "category": "development",
       "author": {

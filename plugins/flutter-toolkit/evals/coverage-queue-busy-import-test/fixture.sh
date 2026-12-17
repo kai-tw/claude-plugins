@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Scaffold for the eval workspace. Runs only under --scaffold / evals/run.sh.
 # app/ is a Flutter package whose change edits lib/count.dart and adds an enum file
-# (lib/shade.dart, no executable line), so plan-coverage needs its import-only test.
+# (lib/shade.dart, no executable line), so diff-coverage needs its import-only test.
 # main_test.sh is the test command: it records lib/count.dart as executed, marks that
 # it started and waits for check.sh to say go. fake/flutter stands in for the
-# import-only `flutter test` and marks that it ran. check.sh runs plan-coverage with
+# import-only `flutter test` and marks that it ran. check.sh runs diff-coverage with
 # one slot; while the test command runs it starts another session's process that
 # blocks on the slot's lock, so the lock passes to that process the moment the test
 # command exits and it writes its name into the slot. Every wait is bounded and the
@@ -47,7 +47,7 @@ slot() {
   elif perl -MFcntl=:flock -e 'open(my $f, "<", $ARGV[0]) or exit 2; exit(flock($f, LOCK_EX | LOCK_NB) ? 0 : 1)' "$1"; then echo free
   else echo held; fi
 }
-(cd app && plan-coverage --diff main -- bash "$w/main_test.sh") > out.txt 2> err.txt &
+(cd app && diff-coverage --diff main -- bash "$w/main_test.sh") > out.txt 2> err.txt &
 pc=$!
 for _ in $(seq 1 50); do [ -e main-started ] && break; sleep 0.2; done
 perl -MFcntl=:flock -e 'open(my $f, ">>", $ARGV[0]) or die; open(my $m, ">", $ARGV[1]) or die; close $m;

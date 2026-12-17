@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: '^ci: plan-coverage: no changed lib/\*\*\.dart files — nothing to measure\.$'
+pattern: '^ci: diff-coverage: no changed lib/\*\*\.dart files — nothing to measure\.$'
 flags: m
 arm: with-only
 ---

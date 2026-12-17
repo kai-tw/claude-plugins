@@ -3,4 +3,4 @@ type: regex
 pattern: '^rc=1$'
 flags: m
 ---
-The remaining gaps still block.
+With --fail-on-gap, the remaining gaps exit 1.

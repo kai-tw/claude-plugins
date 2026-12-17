@@ -90,7 +90,7 @@ $notice->autoflush(1);
 # under bash.
 sub run_command {
   no warnings "exec";
-  exec { "bash" } "bash", "-c", q{exec "$@"}, "plan-coverage", @cmd;
+  exec { "bash" } "bash", "-c", q{exec "$@"}, "diff-coverage", @cmd;
   print STDERR "test_queue.sh: cannot run bash: $!\n";
   exit 127;
 }
@@ -99,7 +99,7 @@ sub run_command {
 # here would let a broken helper stop every test run. So it runs unthrottled,
 # and says so on stderr.
 sub run_unthrottled {
-  print STDERR "plan-coverage: WARNING — cannot use $_[0] ($_[1]); running WITHOUT a test slot.\n";
+  print STDERR "diff-coverage: WARNING — cannot use $_[0] ($_[1]); running WITHOUT a test slot.\n";
   run_command();
 }
 
@@ -132,7 +132,7 @@ while (1) {
   last if $held;
   if (time >= $deadline) {
     my $now = time;
-    print $notice "plan-coverage: REFUSED — none of $slots test slots free after ${wait}s.\n\nHolding now:\n";
+    print $notice "diff-coverage: REFUSED — none of $slots test slots free after ${wait}s.\n\nHolding now:\n";
     for my $k (1 .. $slots) {
       my %f = fields("$dir/slot-$k");
       my $for = $f{started} && $f{started} =~ /^\d+$/
@@ -144,7 +144,7 @@ while (1) {
                  "memory. Narrow your scope, wait for a holder to finish, or ask them.\n";
     exit 75;
   }
-  print $notice "plan-coverage: all $slots test slots are held — waiting up to ${wait}s...\n" unless $announced++;
+  print $notice "diff-coverage: all $slots test slots are held — waiting up to ${wait}s...\n" unless $announced++;
   sleep $poll;
 }
 
@@ -154,7 +154,7 @@ sysseek($fh, 0, 0);
 syswrite($fh, "name=$name\npid=$$\nstarted=" . time . "\ncmd=@cmd\n");
 fcntl($fh, F_SETFD, 0) or run_unthrottled($path, "cannot pass the lock on: $!");
 (my $slot = $path) =~ s{.*/}{};
-print STDERR "plan-coverage: test slot $slot · @cmd\n";
+print STDERR "diff-coverage: test slot $slot · @cmd\n";
 run_command();
 ' "${TEST_QUEUE_DIR:-$HOME/.claude/.flutter-toolkit/queue}" "${TEST_QUEUE_SLOTS:-$default_slots}" \
   "${TEST_QUEUE_WAIT:-120}" "${TEST_QUEUE_NAME:-$(basename "$PWD")}" "$@"

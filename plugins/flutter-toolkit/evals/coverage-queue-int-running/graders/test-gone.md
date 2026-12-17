@@ -4,4 +4,4 @@ pattern: '^test-process=gone$'
 flags: m
 arm: with-only
 ---
-The test command is no longer running once plan-coverage has exited.
+The test command is no longer running once diff-coverage has exited.
