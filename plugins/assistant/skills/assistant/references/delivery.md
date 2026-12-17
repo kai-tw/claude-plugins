@@ -50,5 +50,5 @@ reviews. Anything a linter or a passed check already settled is one line.
 - <what was found> · process fix: <which agent, rule or check to change>   (or none)
 
 ## Other (automated checks)
-security passed · naming passed · coverage <n unexecuted lines, each named>   (or `no coverage tool found`)
+security passed · naming passed · coverage <n unexecuted lines, each named · blocks or reported only> · mutation <n survivors · blocks or reported only>   (either may be `not run: <the project's standard says when>`, `no standard stated: default` or `no coverage tool found`)
 ```
